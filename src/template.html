@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mumzail Full-Stack WordPress 1000 Steps</title>
+<style>__CSS__</style>
+</head>
+<body>
+<div id="loginWrap" class="login-wrap">
+  <div class="login-card">
+    <svg class="login-art" viewBox="0 0 240 190" role="img" aria-label="Secure login" style="width:190px;max-width:100%">
+      <rect x="35" y="70" width="170" height="95" rx="20" fill="#1d4ed8"/>
+      <path d="M75 72V52a45 45 0 0 1 90 0v20" fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
+      <circle cx="120" cy="112" r="17" fill="#fff"/><rect x="112" y="120" width="16" height="28" rx="8" fill="#fff"/>
+      <circle cx="52" cy="42" r="10" fill="#22c55e"/><circle cx="196" cy="36" r="7" fill="#f59e0b"/>
+    </svg>
+    <div class="section-kicker">Secure Learning System</div>
+    <h2 style="justify-content:center">Welcome Back</h2>
+    <p>Enter your password to open Step 0001.<br>The next step unlocks only after the current step is complete.</p>
+    <div class="login-row">
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+      <button id="showPassword" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Show</button>
+    </div>
+    <button id="loginBtn" class="primary" style="width:100%;margin-top:12px;padding:14px">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Login</button>
+    <div id="loginError" class="error"></div>
+    <div id="forgotPanel" style="display:none;text-align:left;margin-top:16px;border-top:1px solid #dbe4f0;padding-top:16px">
+      <h3 style="margin:0 0 8px">Forgot Password</h3>
+      <p style="font-size:13px;color:#64748b">A recovery code can be sent only to your configured email address after email service setup is complete.</p>
+      <div class="field"><label for="recoveryEmail">Your Email</label><input id="recoveryEmail" type="email" value="muzamilabbasleiiah@gmail.com" readonly placeholder="your@email.com" style="min-height:46px;border:2px solid #dbe4f0;border-radius:13px;padding:10px 12px"></div>
+      <button id="sendCodeBtn" style="width:100%;margin-top:10px">Send Recovery Code</button>
+      <div class="field" style="margin-top:10px"><label for="recoveryCode">Email Code</label><input id="recoveryCode" inputmode="numeric" placeholder="6-digit code" style="min-height:46px;border:2px solid #dbe4f0;border-radius:13px;padding:10px 12px"></div>
+      <div class="field" style="margin-top:10px"><label for="newPassword">New Password</label><input id="newPassword" type="password" placeholder="New password" style="min-height:46px;border:2px solid #dbe4f0;border-radius:13px;padding:10px 12px"></div>
+      <button id="resetPasswordBtn" class="primary" style="width:100%;margin-top:10px">Set New Password</button>
+      <div id="forgotMsg" style="font-size:13px;margin-top:9px;color:#475569"></div>
+    </div>
+    <p style="font-size:12px;color:#64748b">Note: This is an offline file lock. Do not share this file or your backup with anyone.</p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header class="hero">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="hero-grid">
+      <div class="fade">
+        <div class="section-kicker" style="color:#bfdbfe">Full-Stack Developer Roadmap</div>
+        <h1>Full-Stack WordPress Developer</h1>
+        <p><strong>1000 Steps</strong> and <strong>5000 Topics</strong>: HTML, CSS, JavaScript, PHP, Git, GitHub, WordPress, WooCommerce, ACF, SEO, speed, security, theme and plugin development, APIs, client work and portfolio projects.</p>
+        <p style="font-weight:900">Strict rule: complete the current step to unlock the next step. Completed ticks cannot be undone.</p>
+      </div>
+      <svg class="three-box" viewBox="0 0 420 300" role="img" aria-label="1000 steps dashboard illustration" style="width:100%">
+        <rect x="35" y="35" width="350" height="225" rx="22" fill="#ffffff" opacity=".97"/>
+        <rect x="35" y="35" width="350" height="46" rx="22" fill="#0f172a"/>
+        <circle cx="65" cy="58" r="8" fill="#ef4444"/><circle cx="92" cy="58" r="8" fill="#f59e0b"/><circle cx="119" cy="58" r="8" fill="#22c55e"/>
+        <text x="165" y="66" font-family="Arial" font-size="19" font-weight="bold" fill="#fff">1000 Steps</text>
+        <rect x="62" y="105" width="150" height="18" rx="9" fill="#2563eb"/>
+        <rect x="62" y="140" width="230" height="14" rx="7" fill="#cbd5e1"/>
+        <rect x="62" y="168" width="195" height="14" rx="7" fill="#cbd5e1"/>
+        <rect x="62" y="205" width="250" height="16" rx="8" fill="#e2e8f0"/>
+        <rect x="62" y="205" width="125" height="16" rx="8" fill="#22c55e"/>
+        <circle cx="335" cy="205" r="36" fill="#7c3aed"/>
+        <text x="335" y="213" text-anchor="middle" font-family="Arial" font-size="19" font-weight="bold" fill="#fff">1000</text>
+        <text x="62" y="250" font-family="Arial" font-size="15" fill="#475569">Learned + Practice = Next Step Unlock</text>
+      </svg>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="bar mainbar"><i id="overallBar"></i></div>
+    <div id="savedText" style="margin-top:9px;font-size:13px;opacity:.95">Auto-save is ready.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel fade">
+    <div class="section-kicker">Your Daily Mission</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today&rsquo;s Learning Plan</h2>
+    <div class="muted" id="planText"></div>
+    <div class="today-banner" id="todayBanner"></div>
+    <div class="tools" style="margin-top:14px">
+      <button id="prevDay"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Previous Day</button>
+      <div class="field"><div class="date-box"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="taskDate" type="date" aria-label="Study date"></div></div>
+      <button id="nextDay">Next Day<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button id="todayBtn" class="primary"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Go to Today</button>
+      <button id="soundBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Sound On</span></button>
+    </div>
+    <div id="dailyTasks" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel missed fade" id="missedPanel">
+    <div class="section-kicker" style="color:#dc2626">Strict Follow-Up</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Missed Topics</h2>
+    <div class="muted">Topics from past study days that are not complete appear here automatically. Clear missed topics first, then continue with today&rsquo;s plan.</div>
+    <div id="missedTasks" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel fade">
+    <div class="section-kicker">Find Anything Fast</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search and Filters</h2>
+    <div class="muted" style="margin-bottom:12px">All dropdowns are clearly visible. Locked step topics cannot be ticked until the previous step is complete.</div>
+    <div class="tools">
+      <div class="field search-field"><label for="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search Topics</label>
+        <input id="search" type="search" placeholder="Git, ACF, security, PHP..."></div>
+      <div class="field"><label for="filter"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Status</label>
+        <select id="filter">
+          <option value="all">All topics</option>
+          <option value="remaining">Remaining topics</option>
+          <option value="learned-no-practice">Learned, practice pending</option>
+          <option value="done">Completed topics</option>
+        </select></div>
+      <div class="field"><label for="priority"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5L21 9.3l-4.5 4.4 1 6.3L12 17l-5.5 3 1-6.3L3 9.3l6.3-.8z"/></svg>Priority</label>
+        <select id="priority">
+          <option value="all">All priorities</option><option>MUST</option><option>IMPORTANT</option>
+          <option>ADVANCED</option><option>OPTIONAL</option><option>PROJECT</option>
+        </select></div>
+      <button id="exportBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Download Backup</button>
+      <button id="importBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></svg>Import Backup</button>
+      <input id="importFile" type="file" accept=".json,application/json" style="display:none">
+      <button id="lockBtn"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock App</button>
+    </div>
+  </section>
+
+  <section class="panel fade">
+    <div class="section-kicker">Cloud Sync and Practice Code</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 12 3.5 3.5 0 0 1 17.5 18z"/></svg>GitHub and Google Drive</h2>
+    <div class="muted">Tokens are used only in this browser session and are never written into the app code. Never commit a token to GitHub.</div>
+    <div class="sync-grid" style="margin-top:16px">
+      <div class="sync-card">
+        <h3>GitHub Practice Push</h3>
+        <div class="muted">Paste practice code from VS Code, then push it to your repository with the current topic as the commit message.</div>
+        <div class="form-grid">
+          <div class="field"><label>GitHub Owner</label><input id="ghOwner" value="muzamilabbasleiiah" placeholder="username"></div>
+          <div class="field"><label>Repository</label><input id="ghRepo" value="wordpress-1000-steps" placeholder="repository-name"></div>
+          <div class="field"><label>Branch</label><input id="ghBranch" value="main"></div>
+          <div class="field"><label>File Path</label><input id="ghPath" placeholder="practice/step-0001/index.html"></div>
+          <div class="field full"><label>GitHub Token (session only)</label><input id="ghToken" type="password" placeholder="Fine-grained token with Contents read/write"></div>
+          <div class="field full"><label>Commit Message</label><input id="ghMessage" placeholder="Auto-filled from current topic"></div>
+        </div>
+        <label style="font-weight:800">Practice Code</label>
+        <textarea id="practiceCode" placeholder="Paste your VS Code practice code here..."></textarea>
+        <div class="tools" style="margin-top:12px">
+          <button id="ghPushBtn" class="primary">Push Practice Code</button>
+          <button id="ghSyncBtn">Sync Progress to GitHub</button>
+          <button id="ghLoadBtn">Load Progress from GitHub</button>
+        </div>
+        <div id="ghMsg" class="muted" style="margin-top:10px"></div>
+      </div>
+      <div class="sync-card">
+        <h3>Google Drive Backup</h3>
+        <div class="muted">Upload your progress backup or any selected file to your Google Drive after Google sign-in setup is complete.</div>
+        <div class="form-grid">
+          <div class="field full"><label>Google Access Token (session only)</label><input id="driveToken" type="password" placeholder="Google OAuth access token"></div>
+          <div class="field full"><label>Drive Folder ID (optional)</label><input id="driveFolder" placeholder="Folder ID"></div>
+          <div class="field full"><label>Select File</label><input id="driveFile" type="file"></div>
+        </div>
+        <div class="tools" style="margin-top:12px">
+          <button id="driveBackupBtn" class="primary">Upload Progress Backup</button>
+          <button id="driveUploadBtn">Upload Selected File</button>
+        </div>
+        <div id="driveMsg" class="muted" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="steps-layout">
+    <section class="panel fade" style="margin:0">
+      <div class="section-kicker">Complete Roadmap</div>
+      <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
+      <div class="muted" style="margin-bottom:12px">Steps continue under each main heading. OPEN, LOCKED and DONE labels are always visible.</div>
+      <div class="steps-list" id="stepsList"></div>
+    </section>
+    <section class="panel fade" id="stepDetail" style="margin:0"></section>
+  </div>
+
+  <div class="notice" style="margin-top:16px"><strong>Offline rule:</strong> Ticks are saved in this browser and remain after refresh. Completed ticks cannot be undone. Download a backup before clearing browser data or moving to another device.</div>
+</main>
+<div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
+</div>
+<script>__DATA__</script>
+<script>__APP__</script>
+</body>
+</html>
