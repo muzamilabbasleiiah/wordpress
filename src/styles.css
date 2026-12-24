@@ -256,3 +256,15 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   .steps-sticky{position:static;display:block}
   .steps-list{max-height:70vh!important;overflow-y:auto!important;overflow-x:hidden!important;padding-right:4px}
 }
+
+/* V8: right panel sets the height, left list scrolls inside; clearer SMS icon */
+.sms-icon{width:46px;height:46px;background:#fff;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(20,83,45,.35)}
+.sms-icon svg{width:25px;height:25px;stroke:#16a34a;stroke-width:2.6}
+.sms-meta{text-transform:none;letter-spacing:0;font-size:12px;color:#dcfce7}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.panel{height:auto;min-height:0}
+  .steps-panel{overflow:hidden}
+  .steps-sticky{min-height:0}
+  .steps-list{min-height:0;overflow-y:auto!important}
+}
