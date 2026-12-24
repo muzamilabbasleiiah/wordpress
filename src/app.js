@@ -244,15 +244,17 @@ function detailHtml(item){
 function itemRow(item,mode){
   const s=itemState(item.id),done=isDone(item.id),step=MAP[item.id].step,locked=!isUnlocked(step);
   const row=document.createElement("div");
-  row.className="item"+(done?" done":"");
+  row.className="item"+(done?" done":"")+(done&&mode==="detail"?" collapsed":"");
   row.innerHTML=`<div class="topic">${mode==="daily"&&SCHEDULE[item.id]?`<strong>${SCHEDULE[item.id].time} (${SCHEDULE[item.id].mins} min) - </strong>`:""}${esc(item.text)}
     <span class="tag ${item.tag}">${item.tag}</span>${locked?' <span class="tag OPTIONAL">LOCKED</span>':""}${done?' <span class="tag MUST">COMPLETED</span>':""}<br>
     <span class="datebadge">${SCHEDULE[item.id]?SCHEDULE[item.id].date+" - "+SCHEDULE[item.id].time:""}</span>
     <span class="muted" style="font-size:13px"> | ${esc(step.main)} - Step ${pad(step.n)}</span></div>
     <label class="check${s.l?" done-label":""}"><input type="checkbox" data-kind="l" ${s.l?"checked disabled":""} ${locked&&!s.l?"disabled":""}>Learned</label>
     <label class="check${s.p?" done-label":""}"><input type="checkbox" data-kind="p" ${s.p?"checked disabled":""} ${locked&&!s.p?"disabled":""}>Practice</label>
-    ${mode==="detail"?detailHtml(item):""}`;
+    ${mode==="detail"?(done?`<button type="button" class="detail-toggle" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Show details</span></button><div class="detail-wrap" hidden>${detailHtml(item)}</div>`:detailHtml(item)):""}`;
   row.querySelectorAll("input").forEach(cb=>cb.onchange=()=>toggle(item,cb.dataset.kind,cb.checked));
+  const dtgl=row.querySelector(".detail-toggle");
+  if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";};}
   return row;
 }
 function matches(item){
@@ -306,7 +308,7 @@ function maxAllowedDate(){
   return t;
 }
 function renderDaily(){
-  const input=document.getElementById("taskDate");const maxDate=maxAllowedDate();input.max=maxDate;if(taskDate>maxDate)taskDate=maxDate;input.value=taskDate;document.getElementById("nextDay").disabled=taskDate>=maxDate;
+  const input=document.getElementById("taskDate");const maxDate=maxAllowedDate();input.min=PLAN.start;input.max=maxDate;if(taskDate<PLAN.start)taskDate=PLAN.start;if(taskDate>maxDate)taskDate=maxDate;input.value=taskDate;document.getElementById("prevDay").disabled=taskDate<=PLAN.start;document.getElementById("nextDay").disabled=taskDate>=maxDate;
   const dt=new Date(taskDate+"T12:00:00");
   const dayName=dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const slot=dt.getDay()===0?"11:00 AM-12:00 PM revision":dt.getDay()===6?"10:00 AM-12:00 PM and 2:00-4:00 PM":"8:00-10:00 AM";
@@ -387,8 +389,7 @@ async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
   if(Date.now()<lockUntil){
-    const hours=Math.ceil((lockUntil-Date.now())/3600000);
-    err.textContent="Locked after 3 wrong tries. Try again in about "+hours+" hour(s), or use Forgot Password.";
+    err.textContent="Access denied.";
     document.getElementById("forgotPanel").style.display="block";
     return;
   }
@@ -403,14 +404,13 @@ async function login(){
     if(fails===1){
       err.textContent="Wrong password. That's 1 of 3 tries.";
     }else if(fails===2){
-      err.textContent="Wrong again — 2 of 3. One more and it locks for 24 hours.";
-      showSms("Wrong password again","One more wrong try and it locks for 24 hours.","warning");
+      err.textContent="Wrong again — 2 of 3. One more and access will be denied.";
+      showSms("Wrong password again","One more wrong try and access will be denied.","warning");
     }else{
       localStorage.setItem("wp-app-lock-until",String(Date.now()+24*60*60*1000));
       localStorage.setItem("wp-app-fails","0");
-      err.textContent="Locked for 24 hours. Use Forgot Password if you need back in sooner.";
+      err.textContent="Access denied.";
       document.getElementById("forgotPanel").style.display="block";
-      showSms("Locked for 24 hours","Too many wrong tries. Come back tomorrow.","lock");
     }
   }
 }
@@ -432,11 +432,12 @@ document.getElementById("filter").addEventListener("change",e=>{filter=e.target.
 document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();});
 document.getElementById("taskDate").addEventListener("change",e=>{
   const maxDate=maxAllowedDate();
-  if(e.target.value>maxDate){showSms("Finish today first","Tomorrow opens once today's topics are done.","lock");taskDate=maxDate;}
+  if(e.target.value<PLAN.start){taskDate=PLAN.start;}
+  else if(e.target.value>maxDate){showSms("Finish today first","Tomorrow opens once today's topics are done.","lock");taskDate=maxDate;}
   else taskDate=e.target.value;
   renderDaily();
 });
-document.getElementById("prevDay").onclick=()=>{const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()-1);taskDate=isoLocal(d);renderDaily();};
+document.getElementById("prevDay").onclick=()=>{if(taskDate<=PLAN.start)return;const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()-1);taskDate=isoLocal(d);if(taskDate<PLAN.start)taskDate=PLAN.start;renderDaily();};
 document.getElementById("nextDay").onclick=()=>{
   const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()+1);
   const next=isoLocal(d),maxDate=maxAllowedDate();

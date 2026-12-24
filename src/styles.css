@@ -268,3 +268,12 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   .steps-sticky{min-height:0}
   .steps-list{min-height:0;overflow-y:auto!important}
 }
+
+/* V9: completed topics collapse, readable right panel */
+.item.done.collapsed{padding:12px 16px;background:#f0fdf4}
+.detail-toggle{grid-column:1/-1;justify-self:start;min-height:38px;padding:7px 14px;border:2px solid #86efac;border-radius:999px;background:#fff;color:#15803d;font-weight:900;font-size:13px;cursor:pointer}
+.detail-toggle .icon{width:17px;height:17px;margin-right:2px;transition:transform .2s}
+.item:not(.collapsed) .detail-toggle .icon{transform:rotate(180deg)}
+.detail-wrap{grid-column:1/-1}
+.detail-wrap[hidden]{display:none}
+button:disabled{opacity:.45;cursor:not-allowed}
