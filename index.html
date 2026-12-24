@@ -262,6 +262,18 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   .steps-sticky{position:static;display:block}
   .steps-list{max-height:70vh!important;overflow-y:auto!important;overflow-x:hidden!important;padding-right:4px}
 }
+
+/* V8: right panel sets the height, left list scrolls inside; clearer SMS icon */
+.sms-icon{width:46px;height:46px;background:#fff;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(20,83,45,.35)}
+.sms-icon svg{width:25px;height:25px;stroke:#16a34a;stroke-width:2.6}
+.sms-meta{text-transform:none;letter-spacing:0;font-size:12px;color:#dcfce7}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.panel{height:auto;min-height:0}
+  .steps-panel{overflow:hidden}
+  .steps-sticky{min-height:0}
+  .steps-list{min-height:0;overflow-y:auto!important}
+}
 </style>
 </head>
 <body>
@@ -424,29 +436,29 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <div class="steps-sticky">
       <div class="section-kicker">Complete Roadmap</div>
       <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
-      <div class="muted" style="margin-bottom:12px">Current step is open. Step 0002 and every step after it stay visible below as LOCKED until their turn comes.</div>
+      <div class="muted" style="margin-bottom:12px">Your current step is open. Everything after it is listed below, locked, until its turn comes.</div>
       <div class="steps-list" id="stepsList"></div>
       </div>
     </section>
     <section class="panel fade" id="stepDetail" style="margin:0"></section>
   </div>
 
-  <div class="notice" style="margin-top:16px"><strong>Offline rule:</strong> Ticks are saved in this browser and remain after refresh. Completed ticks cannot be undone. Download a backup before clearing browser data or moving to another device.</div>
+  <div class="notice" style="margin-top:16px"><strong>Good to know:</strong> your ticks live in this browser, so they stay after a refresh. Before clearing browser data or switching devices, download a backup.</div>
 </main>
-<div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
+<div class="footer">Watching isn't learning. Tick Practice only after you've built it with your own hands.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=7"></script>
-<script src="data2.js?v=7"></script>
-<script src="data3.js?v=7"></script>
-<script src="data4.js?v=7"></script>
-<script src="data5.js?v=7"></script>
-<script src="data6.js?v=7"></script>
-<script src="data7.js?v=7"></script>
-<script src="data8.js?v=7"></script>
-<script src="data9.js?v=7"></script>
-<script src="data10.js?v=7"></script>
-<script src="data11.js?v=7"></script>
+<script src="data1.js?v=8"></script>
+<script src="data2.js?v=8"></script>
+<script src="data3.js?v=8"></script>
+<script src="data4.js?v=8"></script>
+<script src="data5.js?v=8"></script>
+<script src="data6.js?v=8"></script>
+<script src="data7.js?v=8"></script>
+<script src="data8.js?v=8"></script>
+<script src="data9.js?v=8"></script>
+<script src="data10.js?v=8"></script>
+<script src="data11.js?v=8"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -471,18 +483,18 @@ function showSms(title,message,type){
   const toast=document.createElement("div");
   toast.className="sms-toast "+(type||"success");
   toast.setAttribute("role","status");
-  toast.innerHTML='<div class="sms-icon">'+(icons[type]||icons.success)+'</div><div class="sms-body"><div class="sms-title"></div><div class="sms-message"></div><div class="sms-meta">Learning System &bull; now</div></div><button class="sms-close" type="button" aria-label="Close message">&times;</button>';
+  toast.innerHTML='<div class="sms-icon">'+(icons[type]||icons.success)+'</div><div class="sms-body"><div class="sms-title"></div><div class="sms-message"></div><div class="sms-meta">now</div></div><button class="sms-close" type="button" aria-label="Close message">&times;</button>';
   toast.querySelector(".sms-title").textContent=title;
   toast.querySelector(".sms-message").textContent=message;
   const close=()=>{toast.classList.add("sms-hide");setTimeout(()=>toast.remove(),260);};
   toast.querySelector(".sms-close").onclick=close;
   box.appendChild(toast);
   requestAnimationFrame(()=>toast.classList.add("sms-show"));
-  setTimeout(close,5200);
+  setTimeout(close,4300);
 }
 
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)return s;}catch(e){}return{items:{},savedAt:null};}
-function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showSms("Save Failed","Data could not be saved in this browser. Please download a backup.","warning");}}
+function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showSms("Couldn't save","Your browser blocked saving. Download a backup to be safe.","warning");}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemState(id){return state.items[id]||{};}
 function isDone(id){const s=itemState(id);return !!(s.l&&s.p);}
@@ -539,8 +551,8 @@ function confetti(){
 }
 function toggle(item,kind,checked){
   const step=MAP[item.id].step;
-  if(!checked){showSms("Progress Locked","Completed ticks cannot be undone. This keeps your progress strict and honest.","lock");render();return;}
-  if(!isUnlocked(step)){showSms("Step Locked","This step is locked. First complete Step "+pad(step.n-1)+" with Learned and Practice.","lock");render();return;}
+  if(!checked){showSms("That tick is final","Once it's done, it stays done.","lock");render();return;}
+  if(!isUnlocked(step)){showSms("Step "+pad(step.n)+" is locked","Finish Step "+pad(step.n-1)+" first. This opens after that.","lock");render();return;}
   const cur={...(state.items[item.id]||{})};
   const wasDone=isDone(item.id);
   cur[kind]=1;
@@ -549,7 +561,7 @@ function toggle(item,kind,checked){
   const nowDone=isDone(item.id);
   if(stepDone(step)&&step.n<1000){
     selectedStep=step.n+1;playSound("step");confetti();
-    setTimeout(()=>showSms("Step Complete","Congratulations! Step "+pad(step.n)+" is complete. Step "+pad(step.n+1)+" is now unlocked.","success"),60);
+    setTimeout(()=>showSms("Step "+pad(step.n)+" done","Nice work. Step "+pad(step.n+1)+" is open now.","success"),60);
   }else if(nowDone&&!wasDone){
     playSound("topic");
   }else{
@@ -558,58 +570,136 @@ function toggle(item,kind,checked){
   render();
 }
 function detailHtml(item){
-  const d=Object.assign({},item.detail||{});
   const topic=item.text,main=MAP[item.id].step.main;
   const parts=topic.split(/,|\/|\band\b/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,4);
-  d.overview=d.overview||`This topic teaches ${topic} as part of ${main}. Understand it, build it yourself, test mobile and desktop, and deliver it safely for an international client.`;
-  d.learn=d.learn||parts.map(x=>`Understand ${x}: what it is, when to use it, how it works in a real project, and what can go wrong.`).concat([`Connect this topic with the complete ${main} workflow.`,"Learn the professional English vocabulary to explain this topic to clients."]);
-  d.practice=d.practice||[`Build a small working example of ${topic} yourself from a clean test environment.`,"Test desktop, mobile, console, error logs, empty states and user roles.","Change one requirement and update the solution professionally.","Write short English notes: problem, solution, tools, tests, final result."];
-  d.deliverable=d.deliverable||`Final deliverable: a tested, documented result that demonstrates ${topic}, with screenshots and notes ready for portfolio or client review.`;
-  d.tools=d.tools||"Recommended tools: VS Code, browser DevTools, LocalWP or staging, backup system and a written QA checklist. Always test before live delivery.";
-  d.mistakes=d.mistakes||["Watching a tutorial and marking complete without building it yourself.","Testing only on desktop and ignoring mobile.","Working on a live client website without backup or staging.","Using plugins or snippets without understanding security and speed impact."];
-  d.keywords=d.keywords||[main,topic].concat(parts).slice(0,7);
-  d.deep=d.deep||`Deep understanding: ${topic} is not only a setting or option. Understand input, process, output, failure cases, security, speed, SEO and maintenance cost.`;
-  d.workflow=d.workflow||["Read the requirement and write the expected result in one clear English sentence.","Prepare a safe test environment and take a backup.",`Build the smallest working version of ${topic} and test immediately.`,"Improve mobile, accessibility, security, speed and edge cases.","Document the final method with screenshots and English notes."];
-  d.checklist=d.checklist||["Desktop layout checked, no horizontal scrolling or overlap.","Mobile layout checked, buttons, icons, ticks and dropdowns visible.","Console and error logs checked.","Security checked: permissions, validation, escaping, backups.","Performance checked: images, scripts, queries, plugins.","Client explanation prepared in simple professional English."];
-  d.scenario=d.scenario||`Client scenario: an international client asks for ${topic}. Confirm the requirement, work on staging, test mobile and desktop, share progress and deliver with documentation.`;
-  d.interview=d.interview||[`How would you explain ${topic} to a non-technical client?`,"What common mistakes do developers make here?","How would you test this before client delivery?","How does this affect security, speed, SEO or user experience?"];
-  d.revision=d.revision||"Revision plan: repeat after one day from memory, after one week in a small project, and after one month by teaching it in simple English.";
-  d.lessons=d.lessons||[1,2].map(i=>`Lesson ${i}: repeat ${topic} with a different business type, layout, user role and failure case. Record time, errors and quality checks.`);
-  d.exercises=d.exercises||[1,2].map(i=>`Exercise ${i}: build, test and document ${topic} under a new condition and explain it in professional English.`);
-  d.projects=d.projects||[`Project: create a realistic business feature using ${topic}, with real content, mobile and desktop testing, security and speed checks, and a client delivery note.`];
-  d.troubleshooting=d.troubleshooting||["Change does not appear: check cache, correct location, user role, staging versus live.","Mobile layout breaks: check fixed widths, images, long words and overflow at 360px.","Button or icon invisible: check contrast, SVG code and z-index.","Feature fails silently: check validation, email, spam protection, console and logs.","Website slow: check images, plugins, scripts, queries and caching."];
-  d.glossary=d.glossary||[`${main}: the main learning area containing this topic.`,"Staging: a safe website copy for testing before live changes.","Backup: files and database copy that can be restored.","Responsive design: layout that adapts to mobile, tablet and desktop.","Accessibility: design keyboard and screen-reader users can use."];
-  d.studyNotes=d.studyNotes||[1,2].map(i=>`Study note ${i}: summarise ${topic}, exact settings or code, errors, fixes, client explanation and next project.`);
-  d.testCases=d.testCases||[1,2].map(i=>`Test case ${i}: verify ${topic} on desktop, mobile, keyboard, invalid data, lower user role, refresh and long content.`);
-  d.resources=d.resources||[`Search official documentation for ${topic} first.`,`Search ${main} best practices.`,"Search WordPress developer handbook, accessibility, responsive testing, security and speed guides."];
-  d.clientEmail=d.clientEmail||`Subject: Update on ${topic}\n\nHello,\n\nI have completed the requested work related to ${topic}. It has been tested on desktop and mobile, including layout, functionality, security and performance. Please review and let me know if you would like any adjustment.\n\nThank you.`;
-  d.proposal=d.proposal||`Proposal points for ${topic}: confirm the business goal, define the deliverable, work on staging with backup, test mobile and desktop, check security and speed, provide screenshots and offer maintenance.`;
-  d.masterclass=d.masterclass||[1,2].map(i=>`Masterclass ${i}: repeat ${topic} with harder requirements, measure quality and turn it into portfolio proof.`);
-  d.labs=d.labs||[1,2].map(i=>`Lab ${i}: change one variable at a time in ${topic}, observe results, check logs and write the conclusion.`);
-  d.business=d.business||["Clients pay for correct results, clear communication, safe delivery and confidence. Define scope, test before delivery and offer maintenance."];
-  d.outcome=d.outcome||"Completion rule: tick Learned only after you understand the concept, and Practice only after you build, test and document it yourself. Completed ticks cannot be undone.";
+  let seed=0;for(const c of item.id)seed=(seed*31+c.charCodeAt(0))>>>0;
+  const pick=(arr,k)=>arr[(seed+(k||0))%arr.length];
+  const first=parts[0]||topic;
+  const overview=pick([
+    `This is about ${topic}. Don't just read it — by the end you should be able to do it yourself, explain it in simple words, and use it on a real client's site without breaking anything.`,
+    `Here you learn ${topic} properly. The goal is simple: understand how it works, try it with your own hands, and know what to check before you call it done.`,
+    `${topic} sits inside ${main}, and it comes up in real client work more often than you'd expect. Learn it well here and you'll save yourself trouble later.`,
+    `Think of this as a working skill, not a theory topic. You'll learn ${topic}, build a small example, and check it the way you'd check work before sending it to a client.`
+  ],1);
+  const learn=parts.map((x,i)=>pick([
+    `Get clear on ${x} — what it does, when you'd use it, and when you'd leave it alone.`,
+    `Understand ${x} in plain words first, then look at how it behaves on a real site.`,
+    `Learn ${x} well enough to explain it to a client without jargon.`
+  ],i+2)).concat([
+    `See how this fits into the rest of ${main}, so it doesn't feel like a loose piece.`,
+    "Note the English words clients use for this, so you can talk about it confidently."
+  ]);
+  const practice=[
+    pick([
+      `Build a small, clean example of ${topic} from scratch. No copying a full tutorial — struggle a little, that's where the learning is.`,
+      `Open a test site and do ${topic} yourself, start to finish. If you get stuck, note exactly where.`,
+      `Make a tiny working version of ${topic} first. Small and working beats big and broken.`
+    ],3),
+    "Check it on mobile and desktop. Look at the console, try empty fields, and try it as a lower user role.",
+    "Change one thing on purpose — a different layout, a longer title, a missing image — and make sure it still holds up.",
+    "Write three short lines in your notes: what you did, what went wrong, and how you fixed it."
+  ];
+  const deliverable=pick([
+    `When you're done, you should have a working example you can show someone, a screenshot or two, and notes clear enough that future-you understands them.`,
+    `You should end with proof, not just a tick: a tested example, screenshots, and a short note you could reuse in your portfolio.`,
+    `The finish line is a result you'd be comfortable showing a client — tested, tidy, and explained in your own words.`
+  ],4);
+  const tools=pick([
+    "Keep it simple: VS Code, your browser's DevTools, and a local or staging site. Take a backup before you touch anything that matters.",
+    "You'll mostly need VS Code, DevTools, and a safe test site. Work on staging first, live site last — always in that order.",
+    "Use a test site, DevTools, and a backup you trust. The tools are basic; the habit of testing before delivery is the professional part."
+  ],5);
+  const mistakes=[
+    "Watching a video and ticking it off without building anything.",
+    "Checking only on desktop, then finding the mobile layout broken later.",
+    "Trying it straight on a live client site with no backup.",
+    "Adding a plugin or snippet you don't understand, then wondering why the site got slow or unsafe."
+  ];
+  const keywords=[main,topic].concat(parts).slice(0,7);
+  const deep=pick([
+    `Go one layer deeper: where does the data come from, where does it go, who can change it, and what happens when someone enters something wrong? That's the difference between knowing a setting and knowing the job.`,
+    `Ask yourself what breaks first. Slow loading, a security hole, bad SEO, a confused visitor — think through each one and you'll handle this like a professional.`,
+    `The surface is easy. The real skill is knowing the edge cases: long content, missing data, wrong permissions, and a client asking for "one small change" later.`
+  ],6);
+  const workflow=[
+    "Write down what \"done\" looks like in one clear sentence before you start.",
+    "Take a backup and work somewhere safe — local or staging.",
+    `Build the smallest working version of ${topic} and test it straight away.`,
+    "Then polish: mobile layout, accessibility, security, and speed.",
+    "Finish with screenshots and a short note, so the work is easy to show and repeat."
+  ];
+  const checklist=[
+    "Desktop looks right — no sideways scrolling, nothing overlapping.",
+    "Mobile looks right — buttons, icons, ticks and dropdowns all easy to see and tap.",
+    "Console and error log are clean, or you understand every warning left.",
+    "Permissions, validation and backups checked. Nothing private is exposed.",
+    "Page still loads fast — images, scripts and plugins under control.",
+    "You can explain what you did to a client in two simple sentences."
+  ];
+  const scenario=pick([
+    `Say a client asks for ${topic}. Don't jump in. Confirm what they actually want, do it on staging, show them, then move it live. That order keeps you safe and makes you look professional.`,
+    `On a real job this usually arrives as a short message from a client. Your job: ask one or two clear questions, build it safely, test it, and send a short update with a screenshot.`,
+    `A client won't care how clever the method is. They care that it works, looks right on their phone, and didn't break anything else. Work with that in mind.`
+  ],7);
+  const interview=[
+    `How would you explain ${topic} to a client who knows nothing technical?`,
+    "What do beginners usually get wrong here?",
+    "How would you test this before handing it over?",
+    "Does this affect speed, security, SEO or the visitor's experience? How?"
+  ];
+  const revision="Come back to it tomorrow from memory, again next week inside a small project, and once more in a month by teaching it out loud in simple English. That's how it sticks.";
+  const lessons=[1,2].map(i=>`Round ${i}: do ${topic} again, but change the situation — a different kind of business, a different layout, a different user role. Notice what feels easier the second time.`);
+  const exercises=[1,2].map(i=>`Exercise ${i}: rebuild it under one new condition, test it, and explain your choices in a few lines of English.`);
+  const projects=[`Build one realistic piece of work using ${topic} — real content, real images, mobile and desktop checks, and a short delivery note like you'd send a client.`];
+  const troubleshooting=[
+    "Change not showing? Check cache first, then whether you edited the right place — staging and live are easy to mix up.",
+    "Mobile layout broken? Look for fixed widths, oversized images and long words at around 360px wide.",
+    "Button or icon invisible? It's usually contrast, a broken SVG, or something sitting on top of it.",
+    "Form doing nothing? Check validation, email settings, spam protection, the console and the logs — in that order.",
+    "Site suddenly slow? Check image sizes, new plugins, extra scripts and whether caching is still on."
+  ];
+  const glossary=[
+    `${main}: the bigger area this topic belongs to.`,
+    "Staging: a safe copy of a site where you test before touching the live one.",
+    "Backup: a copy of files and database you can restore if something goes wrong.",
+    "Responsive: the layout adapts cleanly to phone, tablet and desktop.",
+    "Accessibility: people using a keyboard or screen reader can still use it."
+  ];
+  const studyNotes=[1,2].map(i=>`Note ${i}: write what ${topic} does, the exact steps or settings you used, one mistake you made, and where you'd use it next.`);
+  const testCases=[1,2].map(i=>`Test ${i}: try it on desktop and mobile, with a keyboard, with wrong or empty data, as a lower user role, and after a refresh.`);
+  const resources=[
+    `Start with the official documentation for ${topic} before random blog posts.`,
+    `Search "${main} best practices" and compare two or three trusted sources.`,
+    "Keep the WordPress developer handbook, an accessibility checklist and a speed guide within reach."
+  ];
+  const clientEmail=`Subject: Update on ${topic}\n\nHi,\n\nThis is done and tested on desktop and mobile — layout, function, security and speed all checked. Please have a look and tell me if you'd like anything adjusted.\n\nThanks`;
+  const proposal=`If you pitch this work, keep it plain: what the client gets, that you'll work on staging with a backup, test on mobile and desktop, share screenshots, and can look after it afterwards with maintenance.`;
+  const masterclass=[1,2].map(i=>`Level ${i}: repeat ${topic} with a harder requirement and a time limit. Measure how clean the result is, fix the weak spots, and turn it into portfolio proof.`);
+  const labs=[1,2].map(i=>`Lab ${i}: change one thing at a time, watch what happens, check the logs, and write down what you learned before changing the next thing.`);
+  const business=["Clients pay for a correct result, clear updates and no surprises. Agree the scope, test before you deliver, and offer maintenance as the natural next step."];
+  const outcome="Tick Learned when you truly understand it. Tick Practice only after you've built it, tested it and written your notes. Once ticked, it stays ticked — so be honest with yourself.";
   const list=(title,arr)=>arr&&arr.length?`<h4>${title}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   return `<div class="detail">
-    <h4>Overview</h4><p>${esc(d.overview)}</p>
-    ${list("What to Learn",d.learn)}${list("Practice Task",d.practice)}
-    <h4>Deliverable</h4><p>${esc(d.deliverable)}</p>
-    <h4>Tools and Professional Method</h4><p>${esc(d.tools)}</p>
-    ${list("Common Mistakes",d.mistakes)}
-    <h4>Search Keywords</h4><div class="keywords">${d.keywords.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
-    <h4>Deep Understanding</h4><p>${esc(d.deep)}</p>
-    ${list("Professional Workflow",d.workflow)}${list("Quality Checklist",d.checklist)}
-    <h4>Client Scenario</h4><p>${esc(d.scenario)}</p>
-    ${list("Interview and Client Questions",d.interview)}
-    <h4>Revision Plan</h4><p>${esc(d.revision)}</p>
-    ${list("Complete Lessons",d.lessons)}${list("Exercises",d.exercises)}${list("Projects",d.projects)}
-    ${list("Troubleshooting Guide",d.troubleshooting)}${list("Glossary",d.glossary)}
-    ${list("Study Notes",d.studyNotes)}${list("Test Cases",d.testCases)}
-    ${list("Resources and Search Guide",d.resources)}
-    <h4>Client Email Template</h4><p>${esc(d.clientEmail).split("\\n").join("<br>")}</p>
-    <h4>Proposal Points</h4><p>${esc(d.proposal)}</p>
-    ${list("Masterclass Practice",d.masterclass)}${list("Hands-On Labs",d.labs)}
-    ${list("Business and Client Lessons",d.business)}
-    <h4>Completion Rule</h4><p>${esc(d.outcome)}</p>
+    <h4>What this is</h4><p>${esc(overview)}</p>
+    ${list("What to learn",learn)}${list("Try it yourself",practice)}
+    <h4>What you should have at the end</h4><p>${esc(deliverable)}</p>
+    <h4>Tools I'd use</h4><p>${esc(tools)}</p>
+    ${list("Mistakes to avoid",mistakes)}
+    <h4>Search terms</h4><div class="keywords">${keywords.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+    <h4>Go a bit deeper</h4><p>${esc(deep)}</p>
+    ${list("How I'd do it on a real job",workflow)}${list("Quick check before you call it done",checklist)}
+    <h4>If a client asks for this</h4><p>${esc(scenario)}</p>
+    ${list("Questions you should be able to answer",interview)}
+    <h4>Come back to it</h4><p>${esc(revision)}</p>
+    ${list("Practice rounds",lessons)}${list("Exercises",exercises)}${list("One real project",projects)}
+    ${list("When something goes wrong",troubleshooting)}${list("Words to know",glossary)}
+    ${list("Your notes",studyNotes)}${list("Ways to test it",testCases)}
+    ${list("Where to look it up",resources)}
+    <h4>A short client update you can copy</h4><p>${esc(clientEmail).split("\\n").join("<br>")}</p>
+    <h4>If you're pitching this work</h4><p>${esc(proposal)}</p>
+    ${list("Take it further",masterclass)}${list("Small experiments",labs)}
+    ${list("The business side",business)}
+    <h4>Before you tick it</h4><p>${esc(outcome)}</p>
   </div>`;
 }
 function itemRow(item,mode){
@@ -655,12 +745,12 @@ function render(){
      <div class="stat"><b>${done}/5000</b>Topics complete</div>
      <div class="stat"><b>${missed}</b>Missed topics</div>`;
   document.getElementById("overallBar").style.width=overall+"%";
-  document.getElementById("savedText").textContent=state.savedAt?"Last saved: "+new Date(state.savedAt).toLocaleString():"Auto-save is ready.";
+  document.getElementById("savedText").textContent=state.savedAt?"Saved "+new Date(state.savedAt).toLocaleString():"Your ticks save on their own.";
   document.getElementById("planText").innerHTML=
-    `<strong>1000-Step Plan:</strong> ${PLAN.start} to ${PLAN.end}, ${PLAN.studyDays} study days, 5000 topics.<br>
-     <strong>Monday to Friday:</strong> 8:00-10:00 AM study. Office hours 11:00 AM-11:00 PM are protected, with no study scheduled.<br>
-     <strong>Saturday:</strong> 10:00 AM-12:00 PM and 2:00-4:00 PM. <strong>Sunday:</strong> revision and backlog only.<br>
-     <strong>Strict rule:</strong> the next step unlocks only when every topic in the current step is marked Learned and Practice. Completed ticks cannot be undone.`;
+    `Your plan runs <strong>${PLAN.start} to ${PLAN.end}</strong> — ${PLAN.studyDays} study days, 5000 topics, one step at a time.<br>
+     <strong>Weekdays:</strong> study 8:00-10:00 AM, before office. Nothing is scheduled in your 11:00 AM-11:00 PM office hours.<br>
+     <strong>Saturday:</strong> 10:00 AM-12:00 PM and 2:00-4:00 PM. <strong>Sunday:</strong> just revision and anything left over.<br>
+     Finish a step fully — Learned and Practice — and the next one opens. Ticks don't come off once they're on.`;
   document.getElementById("soundLabel").textContent=soundOn?"Sound On":"Sound Off";
   renderDaily();renderMissed();renderSteps();
 }
@@ -691,17 +781,17 @@ function renderDaily(){
      <span class="muted">${slot} | ${daily.length} assigned topics | ${completed} completed | ${remaining.length} remaining</span></div>
      <div class="pill ${remaining.length?"":"done"}" style="float:none;font-size:13px;padding:9px 13px">${remaining.length?"IN PROGRESS":"DAY COMPLETE"}</div>`;
   const box=document.getElementById("dailyTasks");box.innerHTML="";
-  if(dt.getDay()===0){box.innerHTML='<div class="notice">Sunday is for revision and backlog. No new topics are assigned today.</div>';return;}
-  if(!daily.length){box.innerHTML='<div class="notice">No topics are scheduled for this date. Please choose a date inside the plan.</div>';return;}
-  if(!remaining.length){box.innerHTML='<div class="notice"><strong>Excellent.</strong> Every topic for this day is complete, so completed topics are hidden from this list. The next study day will appear automatically on its date.</div>';return;}
+  if(dt.getDay()===0){box.innerHTML='<div class="notice">Sunday is a light day — revise what you did this week and clear anything left over. No new topics today.</div>';return;}
+  if(!daily.length){box.innerHTML='<div class="notice">Nothing is planned for this date. Pick a day inside your plan.</div>';return;}
+  if(!remaining.length){box.innerHTML='<div class="notice"><strong>That is today done.</strong> Finished topics hide themselves here. The next day\'s work shows up on its own.</div>';return;}
   remaining.forEach(item=>box.appendChild(itemRow(item,"daily")));
 }
 function renderMissed(){
   const missed=missedItems();
   const box=document.getElementById("missedTasks");box.innerHTML="";
-  if(!missed.length){box.innerHTML='<div class="notice"><strong>No missed topics.</strong> You are on track. Keep following the daily plan strictly.</div>';return;}
+  if(!missed.length){box.innerHTML='<div class="notice"><strong>Nothing missed.</strong> You are on track — keep going the same way.</div>';return;}
   const info=document.createElement("div");info.className="notice";
-  info.innerHTML=`<strong>${missed.length} missed topic${missed.length===1?"":"s"}.</strong> Complete these first. Showing the oldest ${Math.min(missed.length,50)} topics.`;
+  info.innerHTML=`<strong>${missed.length} missed topic${missed.length===1?"":"s"}.</strong> Clear these first. Showing the oldest ${Math.min(missed.length,50)} topics.`;
   box.appendChild(info);
   missed.slice(0,50).forEach(item=>box.appendChild(itemRow(item,"daily")));
 }
@@ -738,7 +828,7 @@ function renderSteps(){
       locked.innerHTML=`<div class="future-step-row"><span class="future-step-num">Step ${pad(n)}</span><span class="pill locked">LOCKED</span></div>
         <div class="future-step-main">${esc(future.main)}</div>`;
     }
-    locked.onclick=()=>showSms("Step "+pad(n)+" Locked","Steps open one by one. First complete Step "+pad(current.n)+", then each next step will unlock in order.","lock");
+    locked.onclick=()=>showSms("Step "+pad(n)+" is locked","Finish Step "+pad(current.n)+" first. Steps open one by one.","lock");
     list.appendChild(locked);
   }
   const step=current;
@@ -759,7 +849,7 @@ async function login(){
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
   if(Date.now()<lockUntil){
     const hours=Math.ceil((lockUntil-Date.now())/3600000);
-    err.textContent="Access blocked for 24 hours after 3 incorrect attempts. Try again in about "+hours+" hour(s), or use Forgot Password.";
+    err.textContent="Locked after 3 wrong tries. Try again in about "+hours+" hour(s), or use Forgot Password.";
     document.getElementById("forgotPanel").style.display="block";
     return;
   }
@@ -772,16 +862,16 @@ async function login(){
     const fails=Number(localStorage.getItem("wp-app-fails")||0)+1;
     localStorage.setItem("wp-app-fails",String(fails));
     if(fails===1){
-      err.textContent="Warning: incorrect password. Attempt 1 of 3.";
+      err.textContent="Wrong password. That's 1 of 3 tries.";
     }else if(fails===2){
-      err.textContent="Alert: incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.";
-      showSms("Security Alert","Incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.","warning");
+      err.textContent="Wrong again — 2 of 3. One more and it locks for 24 hours.";
+      showSms("Wrong password again","One more wrong try and it locks for 24 hours.","warning");
     }else{
       localStorage.setItem("wp-app-lock-until",String(Date.now()+24*60*60*1000));
       localStorage.setItem("wp-app-fails","0");
-      err.textContent="Access blocked for 24 hours after 3 incorrect attempts. Use Forgot Password to recover access by email code.";
+      err.textContent="Locked for 24 hours. Use Forgot Password if you need back in sooner.";
       document.getElementById("forgotPanel").style.display="block";
-      showSms("Access Blocked","Access is blocked for 24 hours after 3 incorrect attempts.","lock");
+      showSms("Locked for 24 hours","Too many wrong tries. Come back tomorrow.","lock");
     }
   }
 }
@@ -803,7 +893,7 @@ document.getElementById("filter").addEventListener("change",e=>{filter=e.target.
 document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();});
 document.getElementById("taskDate").addEventListener("change",e=>{
   const maxDate=maxAllowedDate();
-  if(e.target.value>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");taskDate=maxDate;}
+  if(e.target.value>maxDate){showSms("Finish today first","Tomorrow opens once today's topics are done.","lock");taskDate=maxDate;}
   else taskDate=e.target.value;
   renderDaily();
 });
@@ -811,7 +901,7 @@ document.getElementById("prevDay").onclick=()=>{const d=new Date(taskDate+"T12:0
 document.getElementById("nextDay").onclick=()=>{
   const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()+1);
   const next=isoLocal(d),maxDate=maxAllowedDate();
-  if(next>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");return;}
+  if(next>maxDate){showSms("Finish today first","Tomorrow opens once today's topics are done.","lock");return;}
   taskDate=next;renderDaily();
 };
 document.getElementById("todayBtn").onclick=()=>{taskDate=defaultDate();renderDaily();};
@@ -823,8 +913,8 @@ document.getElementById("importBtn").onclick=()=>document.getElementById("import
 document.getElementById("importFile").addEventListener("change",e=>{
   const file=e.target.files[0];if(!file)return;
   file.text().then(txt=>{
-    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();showSms("Backup Imported","Your progress backup was imported successfully.","success");}
-    catch(err){showSms("Invalid Backup","This is not a valid backup file. Please choose the correct progress backup.","warning");}
+    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();showSms("Backup is in","Your progress is updated.","success");}
+    catch(err){showSms("That file won't work","It doesn't look like a progress backup.","warning");}
   });
   e.target.value="";
 });
@@ -867,26 +957,26 @@ document.getElementById("ghPushBtn").onclick=async()=>{
     const code=document.getElementById("practiceCode").value;
     if(!code.trim())throw new Error("Paste your practice code first.");
     const message=document.getElementById("ghMessage").value.trim()||("Step "+pad(step.n)+": "+step.title.slice(0,120));
-    msg.textContent="Pushing to GitHub...";
+    msg.textContent="Sending it to GitHub...";
     await ghPut(path,code,message);
-    msg.textContent="Practice code pushed to GitHub successfully: "+path;
+    msg.textContent="Done — your code is on GitHub: "+path;
     playSound("step");
   }catch(e){msg.textContent=e.message;}
 };
 document.getElementById("ghSyncBtn").onclick=async()=>{
   const msg=document.getElementById("ghMsg");
-  try{msg.textContent="Syncing progress to GitHub...";
+  try{msg.textContent="Saving your progress to GitHub...";
     await ghPut("progress/progress.json",JSON.stringify(state,null,2),"Sync learning progress");
-    msg.textContent="Progress synced to GitHub successfully.";playSound("topic");
+    msg.textContent="Progress saved to GitHub.";playSound("topic");
   }catch(e){msg.textContent=e.message;}
 };
 document.getElementById("ghLoadBtn").onclick=async()=>{
   const msg=document.getElementById("ghMsg");
-  try{msg.textContent="Loading progress from GitHub...";
+  try{msg.textContent="Getting your progress from GitHub...";
     const txt=await ghGet("progress/progress.json");
     const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw new Error("Invalid progress file.");
     state=s;save();selectedStep=firstOpenStep();render();
-    msg.textContent="Progress loaded from GitHub successfully.";
+    msg.textContent="Got it — progress loaded from GitHub.";
   }catch(e){msg.textContent=e.message;}
 };
 async function driveUpload(name,blob,type){
@@ -904,10 +994,10 @@ async function driveUpload(name,blob,type){
 }
 document.getElementById("driveBackupBtn").onclick=async()=>{
   const msg=document.getElementById("driveMsg");
-  try{msg.textContent="Uploading progress backup to Google Drive...";
+  try{msg.textContent="Sending your backup to Drive...";
     const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
     const r=await driveUpload("wordpress-1000-steps-backup.json",blob,"application/json");
-    msg.textContent="Progress backup uploaded to Google Drive: "+r.name;playSound("topic");
+    msg.textContent="Backup saved in Drive: "+r.name;playSound("topic");
   }catch(e){msg.textContent=e.message;}
 };
 document.getElementById("driveUploadBtn").onclick=async()=>{
@@ -915,15 +1005,15 @@ document.getElementById("driveUploadBtn").onclick=async()=>{
   try{
     const file=document.getElementById("driveFile").files[0];
     if(!file)throw new Error("Select a file first.");
-    msg.textContent="Uploading file to Google Drive...";
+    msg.textContent="Sending the file to Drive...";
     const r=await driveUpload(file.name,file,file.type);
-    msg.textContent="File uploaded to Google Drive: "+r.name;playSound("topic");
+    msg.textContent="File saved in Drive: "+r.name;playSound("topic");
   }catch(e){msg.textContent=e.message;}
 };
 document.getElementById("sendCodeBtn").onclick=()=>{
   const email=document.getElementById("recoveryEmail").value.trim();
   const msg=document.getElementById("forgotMsg");
-  if(!email){msg.textContent="Enter your email address first.";return;}
+  if(!email){msg.textContent="Type your email first.";return;}
   msg.textContent="Email recovery setup is pending. Connect Gmail/email service first; the code will be sent only to your configured email.";
 };
 document.getElementById("resetPasswordBtn").onclick=async()=>{
