@@ -382,7 +382,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 </main>
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
-<script></script><script src="data1.js?v=4"></script><script src="data2.js?v=4"></script><script src="data3.js?v=4"></script><script src="data4.js?v=4"></script><script src="data5.js?v=4"></script><script src="data6.js?v=4"></script><script src="data7.js?v=4"></script><script src="data8.js?v=4"></script><script src="data9.js?v=4"></script><script src="data10.js?v=4"></script><script src="data11.js?v=4"></script><script></script>
+<script></script><script src="data1.js?v=5"></script><script src="data2.js?v=5"></script><script src="data3.js?v=5"></script><script src="data4.js?v=5"></script><script src="data5.js?v=5"></script><script src="data6.js?v=5"></script><script src="data7.js?v=5"></script><script src="data8.js?v=5"></script><script src="data9.js?v=5"></script><script src="data10.js?v=5"></script><script src="data11.js?v=5"></script><script></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -621,41 +621,40 @@ function renderMissed(){
 }
 function renderSteps(){
   const list=document.getElementById("stepsList");list.innerHTML="";
-  let lastMain="";
-  STEPS.forEach(step=>{
-    if(step.main!==lastMain){
-      lastMain=step.main;
-      const hd=document.createElement("h3");hd.className="main-heading";hd.textContent=step.main;list.appendChild(hd);
-    }
-    const unlocked=isUnlocked(step),done=stepDone(step),p=stepPct(step);
-    const btn=document.createElement("button");
-    btn.className="step-btn"+(selectedStep===step.n?" active":"")+(done?" complete":"")+(!unlocked?" locked":"");
-    btn.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
-      <span class="pill ${done?"done":unlocked?"":"locked"}">${done?"DONE":unlocked?"OPEN":"LOCKED"}</span>
-      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(step.n)}</div>
-      <div style="display:block;margin-top:7px;color:#334155;font-size:13px;line-height:1.5;font-weight:600">${esc(step.title)}</div>
-      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics - ${p}% ${unlocked?"":"| Locked: first complete Step "+pad(step.n-1)}</div>
-      <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
-    btn.onclick=()=>{selectedStep=step.n;renderSteps();document.getElementById("stepDetail").scrollIntoView({behavior:"smooth",block:"start"});};
-    list.appendChild(btn);
-  });
-  const step=STEPS[selectedStep-1];
+  const current=STEPS.find(s=>!stepDone(s))||STEPS[STEPS.length-1];
+  selectedStep=current.n;
+  const hd=document.createElement("h3");hd.className="main-heading";hd.textContent=current.main;list.appendChild(hd);
+  const p=stepPct(current);
+  const btn=document.createElement("button");
+  btn.className="step-btn active";
+  btn.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+    <span class="pill">OPEN</span>
+    <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n)}</div>
+    <div style="display:block;margin-top:7px;color:#334155;font-size:13px;line-height:1.5;font-weight:600">${esc(current.title)}</div>
+    <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${current.items.filter(i=>isDone(i.id)).length}/${current.items.length} topics - ${p}%</div>
+    <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
+  list.appendChild(btn);
+  if(current.n<1000){
+    const locked=document.createElement("button");
+    locked.className="step-btn locked";
+    locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+      <span class="pill locked">LOCKED</span>
+      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n+1)}</div>
+      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
+    locked.onclick=()=>alert("Step "+pad(current.n+1)+" is locked. First complete Step "+pad(current.n)+".");
+    list.appendChild(locked);
+  }
+  const step=current;
   const detail=document.getElementById("stepDetail");
-  const visible=(search.trim()||filter!=="all"||priority!=="all")?ALL.map(x=>x.item).filter(matches).slice(0,50):step.items.filter(matches);
+  const visible=step.items.filter(matches);
   detail.innerHTML=`<div class="main-heading" style="position:static">${esc(step.main)}</div>
     <div class="section-kicker" style="margin-top:16px">Current Step Detail</div>
     <h2>Step ${pad(step.n)}</h2>
     <div class="muted">${esc(step.title)}</div>
-    ${isUnlocked(step)?"":'<div class="notice" style="margin:12px 0">This step is locked, but all text is visible. Ticks will be enabled after the previous step is complete.</div>'}
     <div class="muted" style="margin-top:10px">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics complete - ${stepPct(step)}%.
     ${step.n<1000?"Completing all topics will unlock Step "+pad(step.n+1)+".":"This is the final step."}</div>
     <div class="bar" style="margin:12px 0"><i style="width:${stepPct(step)}%"></i></div>`;
-  if(search.trim()||filter!=="all"||priority!=="all"){
-    const note=document.createElement("div");note.className="notice";
-    note.textContent="Filter result: "+visible.length+" topic(s) shown across all 1000 steps.";
-    detail.appendChild(note);
-  }
-  if(!visible.length)detail.innerHTML+='<div class="notice">No topics match the current search or filter.</div>';
+  if(!visible.length)detail.innerHTML+='<div class="notice">No topics match the current search or filter in this step.</div>';
   visible.forEach(item=>detail.appendChild(itemRow(item,"detail")));
 }
 async function login(){
