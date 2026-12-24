@@ -302,3 +302,34 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1100px){.status-cards{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:900px){.system-grid{grid-template-columns:1fr}.status-cards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.status-cards{grid-template-columns:repeat(2,1fr)}}
+
+/* V11: sequence, compact page, Antonio/Poppins, equal left/right height */
+body{font-family:"Poppins",Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55}
+h1,h2,h3,.main-heading,.status-card b,.timer-display,.stat b{font-family:"Antonio","Poppins",sans-serif;letter-spacing:.01em}
+.hero h1{font-size:clamp(34px,4.4vw,48px);font-weight:700;line-height:1.08}
+.panel h2{font-size:clamp(25px,2.6vw,32px);font-weight:600;line-height:1.12}
+.panel h3,.side-box h3{font-size:20px;font-weight:600}
+.section-kicker{font-size:12px;letter-spacing:.14em}
+.wrap{padding:16px 22px 28px}
+.panel{padding:18px 20px;margin:14px 0;border-radius:20px}
+.hero{padding:26px 0 18px}
+.status-cards{gap:8px;margin:12px 0}
+.status-card{padding:10px 6px;border-radius:14px}
+.status-card b{font-size:24px;font-weight:700;line-height:1}
+.timer-display{font-size:36px;margin:6px 0}
+.category-progress{max-height:200px}
+.side-box{padding:13px 15px}
+.system-grid{gap:14px}
+.item{padding:12px 14px}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.steps-panel{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .steps-sticky{flex:1;min-height:0;display:flex;flex-direction:column;position:static}
+  .steps-list{flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden!important}
+  #stepDetail{min-height:0}
+}
+@media(max-width:900px){
+  .steps-layout>.steps-panel{height:auto!important}
+  .hero h1{font-size:34px}
+  .panel{padding:15px}
+}

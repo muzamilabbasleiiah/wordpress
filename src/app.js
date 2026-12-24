@@ -270,7 +270,7 @@ function itemRow(item,mode){
   const noteEl=row.querySelector(".topic-note");
   if(noteEl){noteEl.onchange=()=>{ensureMeta().notes[item.id]=noteEl.value.trim();save();showSms("Note saved","Kept with this topic.","success");};}
   const dtgl=row.querySelector(".detail-toggle");
-  if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";};}
+  if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";syncPanelHeights();};}
   return row;
 }
 function matches(item){
@@ -309,7 +309,7 @@ function render(){
      <strong>Saturday:</strong> 10:00 AM-12:00 PM and 2:00-4:00 PM. <strong>Sunday:</strong> just revision and anything left over.<br>
      Finish a step fully — Learned and Practice — and the next one opens. Ticks don't come off once they're on.`;
   document.getElementById("soundLabel").textContent=soundOn?"Sound On":"Sound Off";
-  renderDaily();renderMissed();renderSteps();renderDashboard();
+  renderDaily();renderMissed();renderSteps();renderDashboard();syncPanelHeights();
 }
 function dayComplete(date){
   const items=ALL.map(x=>x.item).filter(i=>SCHEDULE[i.id]&&SCHEDULE[i.id].date===date);
@@ -465,10 +465,10 @@ function renderDashboard(){
   });
   const items=tabItems();
   const labels={pending:"Pending — work you can do now",done:"Done — finished topics, newest first",progress:"In Progress — learned, practice still left",missed:"Missed — clear these first",today:"Topics for the selected day",revision:"Revision — come back to these so they stick"};
-  document.getElementById("taskListMeta").textContent=(search.trim()?`Search results across all steps: ${items.length} topic(s).`:labels[taskTab]+`: ${items.length} topic(s).`)+(items.length>50?" Showing first 50 — search to narrow it down.":"");
+  document.getElementById("taskListMeta").textContent=(search.trim()?`Search results across all steps: ${items.length} topic(s).`:labels[taskTab]+`: ${items.length} topic(s).`)+(items.length>10?" Showing first 10 — search to narrow it down.":"");
   const list=document.getElementById("taskList");list.innerHTML="";
   if(!items.length){list.innerHTML='<div class="notice">Nothing here yet. As you work, topics will show up in the right list on their own.</div>';}
-  items.slice(0,50).forEach(item=>{
+  items.slice(0,10).forEach(item=>{
     if(taskTab==="revision"&&!search.trim()){
       const r=ensureMeta().reviews[item.id];const due=r.next<=todayIso();
       const row=itemRow(item,"task");
@@ -513,6 +513,15 @@ function renderDashboard(){
 let timerLeft=25*60,timerInt=null;
 function drawTimer(){const el=document.getElementById("timerDisplay");if(el)el.textContent=String(Math.floor(timerLeft/60)).padStart(2,"0")+":"+String(timerLeft%60).padStart(2,"0");}
 function logStudy(mins){const t=todayIso();ensureMeta().study[t]=(ensureMeta().study[t]||0)+mins;save();}
+
+function syncPanelHeights(){
+  const left=document.querySelector(".steps-panel"),right=document.getElementById("stepDetail");
+  if(!left||!right)return;
+  if(window.innerWidth<=900){left.style.height="";return;}
+  left.style.height="auto";
+  requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
+}
+window.addEventListener("resize",syncPanelHeights);
 async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);

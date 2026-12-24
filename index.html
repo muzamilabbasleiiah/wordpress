@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mumzail Full-Stack WordPress 1000 Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}
 :root{--bg:#eef2ff;--card:#fff;--text:#141b2e;--muted:#64748b;--line:#dbe4f5;--blue:#2563eb;--green:#16a34a;--red:#dc2626}
 html{scroll-behavior:smooth}
@@ -308,6 +311,37 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1100px){.status-cards{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:900px){.system-grid{grid-template-columns:1fr}.status-cards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.status-cards{grid-template-columns:repeat(2,1fr)}}
+
+/* V11: sequence, compact page, Antonio/Poppins, equal left/right height */
+body{font-family:"Poppins",Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55}
+h1,h2,h3,.main-heading,.status-card b,.timer-display,.stat b{font-family:"Antonio","Poppins",sans-serif;letter-spacing:.01em}
+.hero h1{font-size:clamp(34px,4.4vw,48px);font-weight:700;line-height:1.08}
+.panel h2{font-size:clamp(25px,2.6vw,32px);font-weight:600;line-height:1.12}
+.panel h3,.side-box h3{font-size:20px;font-weight:600}
+.section-kicker{font-size:12px;letter-spacing:.14em}
+.wrap{padding:16px 22px 28px}
+.panel{padding:18px 20px;margin:14px 0;border-radius:20px}
+.hero{padding:26px 0 18px}
+.status-cards{gap:8px;margin:12px 0}
+.status-card{padding:10px 6px;border-radius:14px}
+.status-card b{font-size:24px;font-weight:700;line-height:1}
+.timer-display{font-size:36px;margin:6px 0}
+.category-progress{max-height:200px}
+.side-box{padding:13px 15px}
+.system-grid{gap:14px}
+.item{padding:12px 14px}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.steps-panel{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .steps-sticky{flex:1;min-height:0;display:flex;flex-direction:column;position:static}
+  .steps-list{flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden!important}
+  #stepDetail{min-height:0}
+}
+@media(max-width:900px){
+  .steps-layout>.steps-panel{height:auto!important}
+  .hero h1{font-size:34px}
+  .panel{padding:15px}
+}
 </style>
 </head>
 <body>
@@ -376,6 +410,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <main class="wrap">
   
+<section class="panel fade">
+    <div class="section-kicker">Your Daily Mission</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today&rsquo;s Learning Plan</h2>
+    <div class="muted" id="planText"></div>
+    <div class="today-banner" id="todayBanner"></div>
+    <div class="tools" style="margin-top:14px">
+      <button id="prevDay"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Previous Day</button>
+      <div class="field"><div class="date-box"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="taskDate" type="date" aria-label="Study date"></div></div>
+      <button id="nextDay">Next Day<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button id="todayBtn" class="primary"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Go to Today</button>
+      <button id="soundBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Sound On</span></button>
+    </div>
+    <div id="dailyTasks" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel missed fade" id="missedPanel">
+    <div class="section-kicker" style="color:#dc2626">Strict Follow-Up</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Missed Topics</h2>
+    <div class="muted">Topics from past study days that are not complete appear here automatically. Clear missed topics first, then continue with today&rsquo;s plan.</div>
+    <div id="missedTasks" style="margin-top:14px"></div>
+  </section>
+
   <section class="panel fade" id="systemPanel">
     <div class="section-kicker">Your System</div>
     <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Done, Pending &amp; Progress</h2>
@@ -420,28 +476,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
   </section>
 
-<section class="panel fade">
-    <div class="section-kicker">Your Daily Mission</div>
-    <h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today&rsquo;s Learning Plan</h2>
-    <div class="muted" id="planText"></div>
-    <div class="today-banner" id="todayBanner"></div>
-    <div class="tools" style="margin-top:14px">
-      <button id="prevDay"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Previous Day</button>
-      <div class="field"><div class="date-box"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="taskDate" type="date" aria-label="Study date"></div></div>
-      <button id="nextDay">Next Day<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button id="todayBtn" class="primary"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Go to Today</button>
-      <button id="soundBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Sound On</span></button>
-    </div>
-    <div id="dailyTasks" style="margin-top:14px"></div>
-  </section>
-
-  <section class="panel missed fade" id="missedPanel">
-    <div class="section-kicker" style="color:#dc2626">Strict Follow-Up</div>
-    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Missed Topics</h2>
-    <div class="muted">Topics from past study days that are not complete appear here automatically. Clear missed topics first, then continue with today&rsquo;s plan.</div>
-    <div id="missedTasks" style="margin-top:14px"></div>
-  </section>
-
   <section class="panel fade">
     <div class="section-kicker">Find Anything Fast</div>
     <h2><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search and Filters</h2>
@@ -467,6 +501,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <button id="lockBtn"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock App</button>
     </div>
   </section>
+
+  <div class="steps-layout">
+    <section class="panel fade steps-panel" style="margin:0">
+      <div class="steps-sticky">
+      <div class="section-kicker">Complete Roadmap</div>
+      <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
+      <div class="muted" style="margin-bottom:12px">Your current step is open. Everything after it is listed below, locked, until its turn comes.</div>
+      <div class="steps-list" id="stepsList"></div>
+      </div>
+    </section>
+    <section class="panel fade" id="stepDetail" style="margin:0"></section>
+  </div>
 
   <section class="panel fade">
     <div class="section-kicker">Cloud Sync and Practice Code</div>
@@ -510,34 +556,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
   </section>
 
-  <div class="steps-layout">
-    <section class="panel fade steps-panel" style="margin:0">
-      <div class="steps-sticky">
-      <div class="section-kicker">Complete Roadmap</div>
-      <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
-      <div class="muted" style="margin-bottom:12px">Your current step is open. Everything after it is listed below, locked, until its turn comes.</div>
-      <div class="steps-list" id="stepsList"></div>
-      </div>
-    </section>
-    <section class="panel fade" id="stepDetail" style="margin:0"></section>
-  </div>
-
   <div class="notice" style="margin-top:16px"><strong>Good to know:</strong> your ticks live in this browser, so they stay after a refresh. Before clearing browser data or switching devices, download a backup.</div>
 </main>
 <div class="footer">Watching isn't learning. Tick Practice only after you've built it with your own hands.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=10"></script>
-<script src="data2.js?v=10"></script>
-<script src="data3.js?v=10"></script>
-<script src="data4.js?v=10"></script>
-<script src="data5.js?v=10"></script>
-<script src="data6.js?v=10"></script>
-<script src="data7.js?v=10"></script>
-<script src="data8.js?v=10"></script>
-<script src="data9.js?v=10"></script>
-<script src="data10.js?v=10"></script>
-<script src="data11.js?v=10"></script>
+<script src="data1.js?v=11"></script>
+<script src="data2.js?v=11"></script>
+<script src="data3.js?v=11"></script>
+<script src="data4.js?v=11"></script>
+<script src="data5.js?v=11"></script>
+<script src="data6.js?v=11"></script>
+<script src="data7.js?v=11"></script>
+<script src="data8.js?v=11"></script>
+<script src="data9.js?v=11"></script>
+<script src="data10.js?v=11"></script>
+<script src="data11.js?v=11"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -810,7 +844,7 @@ function itemRow(item,mode){
   const noteEl=row.querySelector(".topic-note");
   if(noteEl){noteEl.onchange=()=>{ensureMeta().notes[item.id]=noteEl.value.trim();save();showSms("Note saved","Kept with this topic.","success");};}
   const dtgl=row.querySelector(".detail-toggle");
-  if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";};}
+  if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";syncPanelHeights();};}
   return row;
 }
 function matches(item){
@@ -849,7 +883,7 @@ function render(){
      <strong>Saturday:</strong> 10:00 AM-12:00 PM and 2:00-4:00 PM. <strong>Sunday:</strong> just revision and anything left over.<br>
      Finish a step fully — Learned and Practice — and the next one opens. Ticks don't come off once they're on.`;
   document.getElementById("soundLabel").textContent=soundOn?"Sound On":"Sound Off";
-  renderDaily();renderMissed();renderSteps();renderDashboard();
+  renderDaily();renderMissed();renderSteps();renderDashboard();syncPanelHeights();
 }
 function dayComplete(date){
   const items=ALL.map(x=>x.item).filter(i=>SCHEDULE[i.id]&&SCHEDULE[i.id].date===date);
@@ -1005,10 +1039,10 @@ function renderDashboard(){
   });
   const items=tabItems();
   const labels={pending:"Pending — work you can do now",done:"Done — finished topics, newest first",progress:"In Progress — learned, practice still left",missed:"Missed — clear these first",today:"Topics for the selected day",revision:"Revision — come back to these so they stick"};
-  document.getElementById("taskListMeta").textContent=(search.trim()?`Search results across all steps: ${items.length} topic(s).`:labels[taskTab]+`: ${items.length} topic(s).`)+(items.length>50?" Showing first 50 — search to narrow it down.":"");
+  document.getElementById("taskListMeta").textContent=(search.trim()?`Search results across all steps: ${items.length} topic(s).`:labels[taskTab]+`: ${items.length} topic(s).`)+(items.length>10?" Showing first 10 — search to narrow it down.":"");
   const list=document.getElementById("taskList");list.innerHTML="";
   if(!items.length){list.innerHTML='<div class="notice">Nothing here yet. As you work, topics will show up in the right list on their own.</div>';}
-  items.slice(0,50).forEach(item=>{
+  items.slice(0,10).forEach(item=>{
     if(taskTab==="revision"&&!search.trim()){
       const r=ensureMeta().reviews[item.id];const due=r.next<=todayIso();
       const row=itemRow(item,"task");
@@ -1053,6 +1087,15 @@ function renderDashboard(){
 let timerLeft=25*60,timerInt=null;
 function drawTimer(){const el=document.getElementById("timerDisplay");if(el)el.textContent=String(Math.floor(timerLeft/60)).padStart(2,"0")+":"+String(timerLeft%60).padStart(2,"0");}
 function logStudy(mins){const t=todayIso();ensureMeta().study[t]=(ensureMeta().study[t]||0)+mins;save();}
+
+function syncPanelHeights(){
+  const left=document.querySelector(".steps-panel"),right=document.getElementById("stepDetail");
+  if(!left||!right)return;
+  if(window.innerWidth<=900){left.style.height="";return;}
+  left.style.height="auto";
+  requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
+}
+window.addEventListener("resize",syncPanelHeights);
 async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
