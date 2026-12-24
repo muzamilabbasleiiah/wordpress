@@ -271,14 +271,25 @@ function renderSteps(){
     <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${current.items.filter(i=>isDone(i.id)).length}/${current.items.length} topics - ${p}%</div>
     <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
   list.appendChild(btn);
-  if(current.n<1000){
+  let lastMain=current.main;
+  for(let n=current.n+1;n<=1000;n++){
+    const future=STEPS[n-1];
+    if(future.main!==lastMain){
+      const fh=document.createElement("h3");fh.className="main-heading";fh.textContent=future.main;list.appendChild(fh);
+      lastMain=future.main;
+    }
     const locked=document.createElement("button");
-    locked.className="step-btn locked";
-    locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
-      <span class="pill locked">LOCKED</span>
-      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n+1)}</div>
-      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
-    locked.onclick=()=>showSms("Step "+pad(current.n+1)+" Locked","First complete Step "+pad(current.n)+". The next step will open automatically.","lock");
+    locked.className="step-btn locked"+(n===current.n+1?" next-locked":" future-locked");
+    if(n===current.n+1){
+      locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+        <span class="pill locked">LOCKED</span>
+        <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(n)}</div>
+        <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
+    }else{
+      locked.innerHTML=`<div class="future-step-row"><span class="future-step-num">Step ${pad(n)}</span><span class="pill locked">LOCKED</span></div>
+        <div class="future-step-main">${esc(future.main)}</div>`;
+    }
+    locked.onclick=()=>showSms("Step "+pad(n)+" Locked","Steps open one by one. First complete Step "+pad(current.n)+", then each next step will unlock in order.","lock");
     list.appendChild(locked);
   }
   const step=current;

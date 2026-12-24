@@ -242,6 +242,26 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   .sms-toast{padding:14px;border-radius:22px 22px 22px 7px}
   .sms-icon{width:38px;height:38px}
 }
+
+/* V7: all future steps visible, equal auto-height panels */
+.future-locked{padding:11px 14px!important}
+.future-step-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.future-step-row .pill{float:none}
+.future-step-num{font-weight:900;font-size:15px;color:#0f172a}
+.future-step-main{margin-top:3px;color:#64748b;font-size:12px;font-weight:700}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.panel{height:auto;min-height:100%}
+  .steps-panel{display:flex;flex-direction:column}
+  .steps-sticky{position:static;flex:1;min-height:0;display:flex;flex-direction:column}
+  .steps-list{flex:1;min-height:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding-right:6px;scrollbar-gutter:stable}
+}
+@media(max-width:900px){
+  .steps-layout{align-items:start}
+  .steps-layout>.panel{height:auto;min-height:0}
+  .steps-sticky{position:static;display:block}
+  .steps-list{max-height:70vh!important;overflow-y:auto!important;overflow-x:hidden!important;padding-right:4px}
+}
 </style>
 </head>
 <body>
@@ -404,7 +424,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <div class="steps-sticky">
       <div class="section-kicker">Complete Roadmap</div>
       <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
-      <div class="muted" style="margin-bottom:12px">Steps continue under each main heading. OPEN, LOCKED and DONE labels are always visible.</div>
+      <div class="muted" style="margin-bottom:12px">Current step is open. Step 0002 and every step after it stay visible below as LOCKED until their turn comes.</div>
       <div class="steps-list" id="stepsList"></div>
       </div>
     </section>
@@ -416,17 +436,17 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=6"></script>
-<script src="data2.js?v=6"></script>
-<script src="data3.js?v=6"></script>
-<script src="data4.js?v=6"></script>
-<script src="data5.js?v=6"></script>
-<script src="data6.js?v=6"></script>
-<script src="data7.js?v=6"></script>
-<script src="data8.js?v=6"></script>
-<script src="data9.js?v=6"></script>
-<script src="data10.js?v=6"></script>
-<script src="data11.js?v=6"></script>
+<script src="data1.js?v=7"></script>
+<script src="data2.js?v=7"></script>
+<script src="data3.js?v=7"></script>
+<script src="data4.js?v=7"></script>
+<script src="data5.js?v=7"></script>
+<script src="data6.js?v=7"></script>
+<script src="data7.js?v=7"></script>
+<script src="data8.js?v=7"></script>
+<script src="data9.js?v=7"></script>
+<script src="data10.js?v=7"></script>
+<script src="data11.js?v=7"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -700,14 +720,25 @@ function renderSteps(){
     <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${current.items.filter(i=>isDone(i.id)).length}/${current.items.length} topics - ${p}%</div>
     <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
   list.appendChild(btn);
-  if(current.n<1000){
+  let lastMain=current.main;
+  for(let n=current.n+1;n<=1000;n++){
+    const future=STEPS[n-1];
+    if(future.main!==lastMain){
+      const fh=document.createElement("h3");fh.className="main-heading";fh.textContent=future.main;list.appendChild(fh);
+      lastMain=future.main;
+    }
     const locked=document.createElement("button");
-    locked.className="step-btn locked";
-    locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
-      <span class="pill locked">LOCKED</span>
-      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n+1)}</div>
-      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
-    locked.onclick=()=>showSms("Step "+pad(current.n+1)+" Locked","First complete Step "+pad(current.n)+". The next step will open automatically.","lock");
+    locked.className="step-btn locked"+(n===current.n+1?" next-locked":" future-locked");
+    if(n===current.n+1){
+      locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+        <span class="pill locked">LOCKED</span>
+        <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(n)}</div>
+        <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
+    }else{
+      locked.innerHTML=`<div class="future-step-row"><span class="future-step-num">Step ${pad(n)}</span><span class="pill locked">LOCKED</span></div>
+        <div class="future-step-main">${esc(future.main)}</div>`;
+    }
+    locked.onclick=()=>showSms("Step "+pad(n)+" Locked","Steps open one by one. First complete Step "+pad(current.n)+", then each next step will unlock in order.","lock");
     list.appendChild(locked);
   }
   const step=current;
