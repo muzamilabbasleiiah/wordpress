@@ -71,7 +71,52 @@
 </header>
 
 <main class="wrap">
-  <section class="panel fade">
+  
+  <section class="panel fade" id="systemPanel">
+    <div class="section-kicker">Your System</div>
+    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Done, Pending &amp; Progress</h2>
+    <div class="muted">Everything in one place — what is done, what is waiting, what needs revision, and how your week is going.</div>
+    <div id="statusCards" class="status-cards"></div>
+    <div class="system-grid">
+      <div class="system-main">
+        <div id="taskTabs" class="task-tabs" role="tablist">
+          <button type="button" data-tab="pending">Pending</button>
+          <button type="button" data-tab="done">Done</button>
+          <button type="button" data-tab="progress">In Progress</button>
+          <button type="button" data-tab="missed">Missed</button>
+          <button type="button" data-tab="today">Today</button>
+          <button type="button" data-tab="revision">Revision</button>
+        </div>
+        <div id="taskListMeta" class="muted" style="margin:10px 0"></div>
+        <div id="taskList"></div>
+      </div>
+      <aside class="system-side">
+        <div id="weekBox" class="side-box"></div>
+        <div class="side-box">
+          <h3>Focus timer</h3>
+          <div class="muted">One topic, 25 minutes, nothing else. Then a short break.</div>
+          <div id="timerDisplay" class="timer-display">25:00</div>
+          <div class="tools">
+            <button type="button" id="timerBtn" class="primary">Start</button>
+            <button type="button" id="timerReset">Reset</button>
+            <button type="button" id="logTimeBtn">Log 15 min</button>
+          </div>
+        </div>
+        <div class="side-box"><h3>Achievements</h3><div id="achievements"></div></div>
+        <div class="side-box"><h3>Progress by topic</h3><div id="categoryProgress" class="category-progress"></div></div>
+        <div class="side-box">
+          <h3>Your report</h3>
+          <div class="tools">
+            <button type="button" id="reportBtn">Download report</button>
+            <button type="button" id="copySummaryBtn">Copy summary</button>
+          </div>
+          <div id="backupStatus" class="muted" style="margin-top:10px"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+<section class="panel fade">
     <div class="section-kicker">Your Daily Mission</div>
     <h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today&rsquo;s Learning Plan</h2>
     <div class="muted" id="planText"></div>
