@@ -209,6 +209,8 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 .step-btn .step-num{display:inline-flex}
 .step-btn .step-title{display:inline}
 .step-btn .bar{display:block}
+.steps-list .step-btn{display:block!important;flex:none!important;height:auto!important;overflow:visible!important;white-space:normal!important}
+.steps-list .step-btn div{white-space:normal!important;overflow:visible!important}
 </style>
 </head>
 <body>
@@ -380,7 +382,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 </main>
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
-<script></script><script src="data1.js"></script><script src="data2.js"></script><script src="data3.js"></script><script src="data4.js"></script><script src="data5.js"></script><script src="data6.js"></script><script src="data7.js"></script><script src="data8.js"></script><script src="data9.js"></script><script src="data10.js"></script><script src="data11.js"></script><script></script>
+<script></script><script src="data1.js?v=3"></script><script src="data2.js?v=3"></script><script src="data3.js?v=3"></script><script src="data4.js?v=3"></script><script src="data5.js?v=3"></script><script src="data6.js?v=3"></script><script src="data7.js?v=3"></script><script src="data8.js?v=3"></script><script src="data9.js?v=3"></script><script src="data10.js?v=3"></script><script src="data11.js?v=3"></script><script></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -599,11 +601,12 @@ function renderSteps(){
     const unlocked=isUnlocked(step),done=stepDone(step),p=stepPct(step);
     const btn=document.createElement("button");
     btn.className="step-btn"+(selectedStep===step.n?" active":"")+(done?" complete":"")+(!unlocked?" locked":"");
-    btn.innerHTML=`<span class="pill ${done?"done":unlocked?"":"locked"}">${done?"DONE":unlocked?"OPEN":"LOCKED"}</span>
-      <span><span class="step-num">${step.n}</span><span class="step-title">Step ${pad(step.n)}</span></span>
-      <span class="step-topics">${esc(step.title)}</span>
-      <span class="step-meta">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics - ${p}% ${unlocked?"":"| Locked: first complete Step "+pad(step.n-1)}</span>
-      <span class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></span>`;
+    btn.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+      <span class="pill ${done?"done":unlocked?"":"locked"}">${done?"DONE":unlocked?"OPEN":"LOCKED"}</span>
+      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(step.n)}</div>
+      <div style="display:block;margin-top:7px;color:#334155;font-size:13px;line-height:1.5;font-weight:600">${esc(step.title)}</div>
+      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics - ${p}% ${unlocked?"":"| Locked: first complete Step "+pad(step.n-1)}</div>
+      <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
     btn.onclick=()=>{selectedStep=step.n;renderSteps();document.getElementById("stepDetail").scrollIntoView({behavior:"smooth",block:"start"});};
     list.appendChild(btn);
   });
