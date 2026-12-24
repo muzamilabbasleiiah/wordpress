@@ -211,6 +211,37 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 .step-btn .bar{display:block}
 .steps-list .step-btn{display:block!important;flex:none!important;height:auto!important;overflow:visible!important;white-space:normal!important}
 .steps-list .step-btn div{white-space:normal!important;overflow:visible!important}
+
+/* V6: professional green SMS messages + equal-height step panels */
+.sms-toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;width:min(470px,calc(100vw - 28px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.sms-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:12px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a 55%,#15803d);border:1px solid rgba(255,255,255,.45);border-radius:24px 24px 24px 7px;box-shadow:0 24px 55px rgba(21,128,61,.38),0 8px 22px rgba(15,23,42,.22);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .28s ease,transform .28s ease}
+.sms-toast.sms-show{opacity:1;transform:translateY(0) scale(1)}
+.sms-toast.sms-hide{opacity:0;transform:translateY(16px) scale(.98)}
+.sms-icon{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
+.sms-icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sms-body{flex:1;min-width:0}
+.sms-title{font-size:16px;font-weight:900;line-height:1.25;letter-spacing:.01em}
+.sms-message{margin-top:3px;font-size:14px;line-height:1.5;color:#f0fdf4;overflow-wrap:anywhere}
+.sms-meta{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#bbf7d0}
+.sms-close{flex:0 0 auto;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.sms-close:hover{background:rgba(255,255,255,.3)}
+.steps-list{max-height:none!important;overflow:visible!important}
+.steps-sticky .main-heading{position:static}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.panel{height:100%}
+  .steps-sticky{position:sticky;top:18px}
+}
+@media(max-width:900px){
+  .steps-layout{align-items:start}
+  .steps-layout>.panel{height:auto}
+  .steps-sticky{position:static}
+}
+@media(max-width:640px){
+  .sms-toasts{bottom:14px;width:calc(100vw - 22px)}
+  .sms-toast{padding:14px;border-radius:22px 22px 22px 7px}
+  .sms-icon{width:38px;height:38px}
+}
 </style>
 </head>
 <body>
@@ -369,11 +400,13 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   </section>
 
   <div class="steps-layout">
-    <section class="panel fade" style="margin:0">
+    <section class="panel fade steps-panel" style="margin:0">
+      <div class="steps-sticky">
       <div class="section-kicker">Complete Roadmap</div>
       <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
       <div class="muted" style="margin-bottom:12px">Steps continue under each main heading. OPEN, LOCKED and DONE labels are always visible.</div>
       <div class="steps-list" id="stepsList"></div>
+      </div>
     </section>
     <section class="panel fade" id="stepDetail" style="margin:0"></section>
   </div>
@@ -382,7 +415,18 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 </main>
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
-<script></script><script src="data1.js?v=5"></script><script src="data2.js?v=5"></script><script src="data3.js?v=5"></script><script src="data4.js?v=5"></script><script src="data5.js?v=5"></script><script src="data6.js?v=5"></script><script src="data7.js?v=5"></script><script src="data8.js?v=5"></script><script src="data9.js?v=5"></script><script src="data10.js?v=5"></script><script src="data11.js?v=5"></script><script></script>
+<div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
+<script src="data1.js?v=6"></script>
+<script src="data2.js?v=6"></script>
+<script src="data3.js?v=6"></script>
+<script src="data4.js?v=6"></script>
+<script src="data5.js?v=6"></script>
+<script src="data6.js?v=6"></script>
+<script src="data7.js?v=6"></script>
+<script src="data8.js?v=6"></script>
+<script src="data9.js?v=6"></script>
+<script src="data10.js?v=6"></script>
+<script src="data11.js?v=6"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -395,8 +439,30 @@ let taskDate=defaultDate();
 let soundOn=localStorage.getItem("wp-sound")!=="off";
 const EYE='<svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 
+function showSms(title,message,type){
+  let box=document.getElementById("smsToasts");
+  if(!box){box=document.createElement("div");box.id="smsToasts";box.className="sms-toasts";box.setAttribute("aria-live","polite");document.body.appendChild(box);}
+  const icons={
+    success:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    lock:'<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    warning:'<svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>',
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></svg>'
+  };
+  const toast=document.createElement("div");
+  toast.className="sms-toast "+(type||"success");
+  toast.setAttribute("role","status");
+  toast.innerHTML='<div class="sms-icon">'+(icons[type]||icons.success)+'</div><div class="sms-body"><div class="sms-title"></div><div class="sms-message"></div><div class="sms-meta">Learning System &bull; now</div></div><button class="sms-close" type="button" aria-label="Close message">&times;</button>';
+  toast.querySelector(".sms-title").textContent=title;
+  toast.querySelector(".sms-message").textContent=message;
+  const close=()=>{toast.classList.add("sms-hide");setTimeout(()=>toast.remove(),260);};
+  toast.querySelector(".sms-close").onclick=close;
+  box.appendChild(toast);
+  requestAnimationFrame(()=>toast.classList.add("sms-show"));
+  setTimeout(close,5200);
+}
+
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)return s;}catch(e){}return{items:{},savedAt:null};}
-function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("Data could not be saved.");}}
+function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showSms("Save Failed","Data could not be saved in this browser. Please download a backup.","warning");}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemState(id){return state.items[id]||{};}
 function isDone(id){const s=itemState(id);return !!(s.l&&s.p);}
@@ -453,8 +519,8 @@ function confetti(){
 }
 function toggle(item,kind,checked){
   const step=MAP[item.id].step;
-  if(!checked){alert("Completed ticks cannot be undone. This keeps your progress strict and honest.");render();return;}
-  if(!isUnlocked(step)){alert("This step is locked. First complete Step "+pad(step.n-1)+" with Learned and Practice.");render();return;}
+  if(!checked){showSms("Progress Locked","Completed ticks cannot be undone. This keeps your progress strict and honest.","lock");render();return;}
+  if(!isUnlocked(step)){showSms("Step Locked","This step is locked. First complete Step "+pad(step.n-1)+" with Learned and Practice.","lock");render();return;}
   const cur={...(state.items[item.id]||{})};
   const wasDone=isDone(item.id);
   cur[kind]=1;
@@ -463,7 +529,7 @@ function toggle(item,kind,checked){
   const nowDone=isDone(item.id);
   if(stepDone(step)&&step.n<1000){
     selectedStep=step.n+1;playSound("step");confetti();
-    setTimeout(()=>alert("Congratulations! Step "+pad(step.n)+" is complete. Step "+pad(step.n+1)+" is now unlocked."),60);
+    setTimeout(()=>showSms("Step Complete","Congratulations! Step "+pad(step.n)+" is complete. Step "+pad(step.n+1)+" is now unlocked.","success"),60);
   }else if(nowDone&&!wasDone){
     playSound("topic");
   }else{
@@ -641,7 +707,7 @@ function renderSteps(){
       <span class="pill locked">LOCKED</span>
       <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n+1)}</div>
       <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
-    locked.onclick=()=>alert("Step "+pad(current.n+1)+" is locked. First complete Step "+pad(current.n)+".");
+    locked.onclick=()=>showSms("Step "+pad(current.n+1)+" Locked","First complete Step "+pad(current.n)+". The next step will open automatically.","lock");
     list.appendChild(locked);
   }
   const step=current;
@@ -678,13 +744,13 @@ async function login(){
       err.textContent="Warning: incorrect password. Attempt 1 of 3.";
     }else if(fails===2){
       err.textContent="Alert: incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.";
-      alert("Alert: incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.");
+      showSms("Security Alert","Incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.","warning");
     }else{
       localStorage.setItem("wp-app-lock-until",String(Date.now()+24*60*60*1000));
       localStorage.setItem("wp-app-fails","0");
       err.textContent="Access blocked for 24 hours after 3 incorrect attempts. Use Forgot Password to recover access by email code.";
       document.getElementById("forgotPanel").style.display="block";
-      alert("Access blocked for 24 hours after 3 incorrect attempts.");
+      showSms("Access Blocked","Access is blocked for 24 hours after 3 incorrect attempts.","lock");
     }
   }
 }
@@ -706,7 +772,7 @@ document.getElementById("filter").addEventListener("change",e=>{filter=e.target.
 document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();});
 document.getElementById("taskDate").addEventListener("change",e=>{
   const maxDate=maxAllowedDate();
-  if(e.target.value>maxDate){alert("Complete all topics for the current day first. The next day is locked until then.");taskDate=maxDate;}
+  if(e.target.value>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");taskDate=maxDate;}
   else taskDate=e.target.value;
   renderDaily();
 });
@@ -714,7 +780,7 @@ document.getElementById("prevDay").onclick=()=>{const d=new Date(taskDate+"T12:0
 document.getElementById("nextDay").onclick=()=>{
   const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()+1);
   const next=isoLocal(d),maxDate=maxAllowedDate();
-  if(next>maxDate){alert("Complete all topics for the current day first. The next day is locked until then.");return;}
+  if(next>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");return;}
   taskDate=next;renderDaily();
 };
 document.getElementById("todayBtn").onclick=()=>{taskDate=defaultDate();renderDaily();};
@@ -726,8 +792,8 @@ document.getElementById("importBtn").onclick=()=>document.getElementById("import
 document.getElementById("importFile").addEventListener("change",e=>{
   const file=e.target.files[0];if(!file)return;
   file.text().then(txt=>{
-    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();alert("Backup imported successfully.");}
-    catch(err){alert("This is not a valid backup file.");}
+    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();showSms("Backup Imported","Your progress backup was imported successfully.","success");}
+    catch(err){showSms("Invalid Backup","This is not a valid backup file. Please choose the correct progress backup.","warning");}
   });
   e.target.value="";
 });

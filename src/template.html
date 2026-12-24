@@ -129,7 +129,7 @@
         <div class="muted">Paste practice code from VS Code, then push it to your repository with the current topic as the commit message.</div>
         <div class="form-grid">
           <div class="field"><label>GitHub Owner</label><input id="ghOwner" value="muzamilabbasleiiah" placeholder="username"></div>
-          <div class="field"><label>Repository</label><input id="ghRepo" value="wordpress-1000-steps" placeholder="repository-name"></div>
+          <div class="field"><label>Repository</label><input id="ghRepo" value="wordpress" placeholder="repository-name"></div>
           <div class="field"><label>Branch</label><input id="ghBranch" value="main"></div>
           <div class="field"><label>File Path</label><input id="ghPath" placeholder="practice/step-0001/index.html"></div>
           <div class="field full"><label>GitHub Token (session only)</label><input id="ghToken" type="password" placeholder="Fine-grained token with Contents read/write"></div>
@@ -162,11 +162,13 @@
   </section>
 
   <div class="steps-layout">
-    <section class="panel fade" style="margin:0">
+    <section class="panel fade steps-panel" style="margin:0">
+      <div class="steps-sticky">
       <div class="section-kicker">Complete Roadmap</div>
       <h2><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>1000 Steps</h2>
       <div class="muted" style="margin-bottom:12px">Steps continue under each main heading. OPEN, LOCKED and DONE labels are always visible.</div>
       <div class="steps-list" id="stepsList"></div>
+      </div>
     </section>
     <section class="panel fade" id="stepDetail" style="margin:0"></section>
   </div>
@@ -175,6 +177,7 @@
 </main>
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
+<div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
 <script>__DATA__</script>
 <script>__APP__</script>
 </body>

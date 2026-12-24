@@ -197,3 +197,42 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .form-grid .full{grid-column:1/-1}
 @media(max-width:800px){.sync-grid,.form-grid{grid-template-columns:1fr}}
+.step-btn{display:block!important;width:100%;height:auto;min-height:0;color:#0f172a}
+.step-btn>span{display:block}
+.step-btn>.pill{display:inline-block;float:right}
+.step-btn .step-num{display:inline-flex}
+.step-btn .step-title{display:inline}
+.step-btn .bar{display:block}
+.steps-list .step-btn{display:block!important;flex:none!important;height:auto!important;overflow:visible!important;white-space:normal!important}
+.steps-list .step-btn div{white-space:normal!important;overflow:visible!important}
+
+/* V6: professional green SMS messages + equal-height step panels */
+.sms-toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;width:min(470px,calc(100vw - 28px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.sms-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:12px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a 55%,#15803d);border:1px solid rgba(255,255,255,.45);border-radius:24px 24px 24px 7px;box-shadow:0 24px 55px rgba(21,128,61,.38),0 8px 22px rgba(15,23,42,.22);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .28s ease,transform .28s ease}
+.sms-toast.sms-show{opacity:1;transform:translateY(0) scale(1)}
+.sms-toast.sms-hide{opacity:0;transform:translateY(16px) scale(.98)}
+.sms-icon{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
+.sms-icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sms-body{flex:1;min-width:0}
+.sms-title{font-size:16px;font-weight:900;line-height:1.25;letter-spacing:.01em}
+.sms-message{margin-top:3px;font-size:14px;line-height:1.5;color:#f0fdf4;overflow-wrap:anywhere}
+.sms-meta{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#bbf7d0}
+.sms-close{flex:0 0 auto;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.sms-close:hover{background:rgba(255,255,255,.3)}
+.steps-list{max-height:none!important;overflow:visible!important}
+.steps-sticky .main-heading{position:static}
+@media(min-width:901px){
+  .steps-layout{align-items:stretch}
+  .steps-layout>.panel{height:100%}
+  .steps-sticky{position:sticky;top:18px}
+}
+@media(max-width:900px){
+  .steps-layout{align-items:start}
+  .steps-layout>.panel{height:auto}
+  .steps-sticky{position:static}
+}
+@media(max-width:640px){
+  .sms-toasts{bottom:14px;width:calc(100vw - 22px)}
+  .sms-toast{padding:14px;border-radius:22px 22px 22px 7px}
+  .sms-icon{width:38px;height:38px}
+}
