@@ -10,8 +10,30 @@ let taskDate=defaultDate();
 let soundOn=localStorage.getItem("wp-sound")!=="off";
 const EYE='<svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 
+function showSms(title,message,type){
+  let box=document.getElementById("smsToasts");
+  if(!box){box=document.createElement("div");box.id="smsToasts";box.className="sms-toasts";box.setAttribute("aria-live","polite");document.body.appendChild(box);}
+  const icons={
+    success:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    lock:'<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    warning:'<svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>',
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></svg>'
+  };
+  const toast=document.createElement("div");
+  toast.className="sms-toast "+(type||"success");
+  toast.setAttribute("role","status");
+  toast.innerHTML='<div class="sms-icon">'+(icons[type]||icons.success)+'</div><div class="sms-body"><div class="sms-title"></div><div class="sms-message"></div><div class="sms-meta">Learning System &bull; now</div></div><button class="sms-close" type="button" aria-label="Close message">&times;</button>';
+  toast.querySelector(".sms-title").textContent=title;
+  toast.querySelector(".sms-message").textContent=message;
+  const close=()=>{toast.classList.add("sms-hide");setTimeout(()=>toast.remove(),260);};
+  toast.querySelector(".sms-close").onclick=close;
+  box.appendChild(toast);
+  requestAnimationFrame(()=>toast.classList.add("sms-show"));
+  setTimeout(close,5200);
+}
+
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)return s;}catch(e){}return{items:{},savedAt:null};}
-function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("Data could not be saved.");}}
+function save(){state.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showSms("Save Failed","Data could not be saved in this browser. Please download a backup.","warning");}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemState(id){return state.items[id]||{};}
 function isDone(id){const s=itemState(id);return !!(s.l&&s.p);}
@@ -68,8 +90,8 @@ function confetti(){
 }
 function toggle(item,kind,checked){
   const step=MAP[item.id].step;
-  if(!checked){alert("Completed ticks cannot be undone. This keeps your progress strict and honest.");render();return;}
-  if(!isUnlocked(step)){alert("This step is locked. First complete Step "+pad(step.n-1)+" with Learned and Practice.");render();return;}
+  if(!checked){showSms("Progress Locked","Completed ticks cannot be undone. This keeps your progress strict and honest.","lock");render();return;}
+  if(!isUnlocked(step)){showSms("Step Locked","This step is locked. First complete Step "+pad(step.n-1)+" with Learned and Practice.","lock");render();return;}
   const cur={...(state.items[item.id]||{})};
   const wasDone=isDone(item.id);
   cur[kind]=1;
@@ -78,7 +100,7 @@ function toggle(item,kind,checked){
   const nowDone=isDone(item.id);
   if(stepDone(step)&&step.n<1000){
     selectedStep=step.n+1;playSound("step");confetti();
-    setTimeout(()=>alert("Congratulations! Step "+pad(step.n)+" is complete. Step "+pad(step.n+1)+" is now unlocked."),60);
+    setTimeout(()=>showSms("Step Complete","Congratulations! Step "+pad(step.n)+" is complete. Step "+pad(step.n+1)+" is now unlocked.","success"),60);
   }else if(nowDone&&!wasDone){
     playSound("topic");
   }else{
@@ -87,7 +109,36 @@ function toggle(item,kind,checked){
   render();
 }
 function detailHtml(item){
-  const d=item.detail;if(!d)return"";
+  const d=Object.assign({},item.detail||{});
+  const topic=item.text,main=MAP[item.id].step.main;
+  const parts=topic.split(/,|\/|\band\b/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,4);
+  d.overview=d.overview||`This topic teaches ${topic} as part of ${main}. Understand it, build it yourself, test mobile and desktop, and deliver it safely for an international client.`;
+  d.learn=d.learn||parts.map(x=>`Understand ${x}: what it is, when to use it, how it works in a real project, and what can go wrong.`).concat([`Connect this topic with the complete ${main} workflow.`,"Learn the professional English vocabulary to explain this topic to clients."]);
+  d.practice=d.practice||[`Build a small working example of ${topic} yourself from a clean test environment.`,"Test desktop, mobile, console, error logs, empty states and user roles.","Change one requirement and update the solution professionally.","Write short English notes: problem, solution, tools, tests, final result."];
+  d.deliverable=d.deliverable||`Final deliverable: a tested, documented result that demonstrates ${topic}, with screenshots and notes ready for portfolio or client review.`;
+  d.tools=d.tools||"Recommended tools: VS Code, browser DevTools, LocalWP or staging, backup system and a written QA checklist. Always test before live delivery.";
+  d.mistakes=d.mistakes||["Watching a tutorial and marking complete without building it yourself.","Testing only on desktop and ignoring mobile.","Working on a live client website without backup or staging.","Using plugins or snippets without understanding security and speed impact."];
+  d.keywords=d.keywords||[main,topic].concat(parts).slice(0,7);
+  d.deep=d.deep||`Deep understanding: ${topic} is not only a setting or option. Understand input, process, output, failure cases, security, speed, SEO and maintenance cost.`;
+  d.workflow=d.workflow||["Read the requirement and write the expected result in one clear English sentence.","Prepare a safe test environment and take a backup.",`Build the smallest working version of ${topic} and test immediately.`,"Improve mobile, accessibility, security, speed and edge cases.","Document the final method with screenshots and English notes."];
+  d.checklist=d.checklist||["Desktop layout checked, no horizontal scrolling or overlap.","Mobile layout checked, buttons, icons, ticks and dropdowns visible.","Console and error logs checked.","Security checked: permissions, validation, escaping, backups.","Performance checked: images, scripts, queries, plugins.","Client explanation prepared in simple professional English."];
+  d.scenario=d.scenario||`Client scenario: an international client asks for ${topic}. Confirm the requirement, work on staging, test mobile and desktop, share progress and deliver with documentation.`;
+  d.interview=d.interview||[`How would you explain ${topic} to a non-technical client?`,"What common mistakes do developers make here?","How would you test this before client delivery?","How does this affect security, speed, SEO or user experience?"];
+  d.revision=d.revision||"Revision plan: repeat after one day from memory, after one week in a small project, and after one month by teaching it in simple English.";
+  d.lessons=d.lessons||[1,2].map(i=>`Lesson ${i}: repeat ${topic} with a different business type, layout, user role and failure case. Record time, errors and quality checks.`);
+  d.exercises=d.exercises||[1,2].map(i=>`Exercise ${i}: build, test and document ${topic} under a new condition and explain it in professional English.`);
+  d.projects=d.projects||[`Project: create a realistic business feature using ${topic}, with real content, mobile and desktop testing, security and speed checks, and a client delivery note.`];
+  d.troubleshooting=d.troubleshooting||["Change does not appear: check cache, correct location, user role, staging versus live.","Mobile layout breaks: check fixed widths, images, long words and overflow at 360px.","Button or icon invisible: check contrast, SVG code and z-index.","Feature fails silently: check validation, email, spam protection, console and logs.","Website slow: check images, plugins, scripts, queries and caching."];
+  d.glossary=d.glossary||[`${main}: the main learning area containing this topic.`,"Staging: a safe website copy for testing before live changes.","Backup: files and database copy that can be restored.","Responsive design: layout that adapts to mobile, tablet and desktop.","Accessibility: design keyboard and screen-reader users can use."];
+  d.studyNotes=d.studyNotes||[1,2].map(i=>`Study note ${i}: summarise ${topic}, exact settings or code, errors, fixes, client explanation and next project.`);
+  d.testCases=d.testCases||[1,2].map(i=>`Test case ${i}: verify ${topic} on desktop, mobile, keyboard, invalid data, lower user role, refresh and long content.`);
+  d.resources=d.resources||[`Search official documentation for ${topic} first.`,`Search ${main} best practices.`,"Search WordPress developer handbook, accessibility, responsive testing, security and speed guides."];
+  d.clientEmail=d.clientEmail||`Subject: Update on ${topic}\n\nHello,\n\nI have completed the requested work related to ${topic}. It has been tested on desktop and mobile, including layout, functionality, security and performance. Please review and let me know if you would like any adjustment.\n\nThank you.`;
+  d.proposal=d.proposal||`Proposal points for ${topic}: confirm the business goal, define the deliverable, work on staging with backup, test mobile and desktop, check security and speed, provide screenshots and offer maintenance.`;
+  d.masterclass=d.masterclass||[1,2].map(i=>`Masterclass ${i}: repeat ${topic} with harder requirements, measure quality and turn it into portfolio proof.`);
+  d.labs=d.labs||[1,2].map(i=>`Lab ${i}: change one variable at a time in ${topic}, observe results, check logs and write the conclusion.`);
+  d.business=d.business||["Clients pay for correct results, clear communication, safe delivery and confidence. Define scope, test before delivery and offer maintenance."];
+  d.outcome=d.outcome||"Completion rule: tick Learned only after you understand the concept, and Practice only after you build, test and document it yourself. Completed ticks cannot be undone.";
   const list=(title,arr)=>arr&&arr.length?`<h4>${title}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   return `<div class="detail">
     <h4>Overview</h4><p>${esc(d.overview)}</p>
@@ -207,40 +258,40 @@ function renderMissed(){
 }
 function renderSteps(){
   const list=document.getElementById("stepsList");list.innerHTML="";
-  let lastMain="";
-  STEPS.forEach(step=>{
-    if(step.main!==lastMain){
-      lastMain=step.main;
-      const hd=document.createElement("h3");hd.className="main-heading";hd.textContent=step.main;list.appendChild(hd);
-    }
-    const unlocked=isUnlocked(step),done=stepDone(step),p=stepPct(step);
-    const btn=document.createElement("button");
-    btn.className="step-btn"+(selectedStep===step.n?" active":"")+(done?" complete":"")+(!unlocked?" locked":"");
-    btn.innerHTML=`<span class="pill ${done?"done":unlocked?"":"locked"}">${done?"DONE":unlocked?"OPEN":"LOCKED"}</span>
-      <span><span class="step-num">${step.n}</span><span class="step-title">Step ${pad(step.n)}</span></span>
-      <span class="step-topics">${esc(step.title)}</span>
-      <span class="step-meta">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics - ${p}% ${unlocked?"":"| Locked: first complete Step "+pad(step.n-1)}</span>
-      <span class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></span>`;
-    btn.onclick=()=>{selectedStep=step.n;renderSteps();document.getElementById("stepDetail").scrollIntoView({behavior:"smooth",block:"start"});};
-    list.appendChild(btn);
-  });
-  const step=STEPS[selectedStep-1];
+  const current=STEPS.find(s=>!stepDone(s))||STEPS[STEPS.length-1];
+  selectedStep=current.n;
+  const hd=document.createElement("h3");hd.className="main-heading";hd.textContent=current.main;list.appendChild(hd);
+  const p=stepPct(current);
+  const btn=document.createElement("button");
+  btn.className="step-btn active";
+  btn.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+    <span class="pill">OPEN</span>
+    <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n)}</div>
+    <div style="display:block;margin-top:7px;color:#334155;font-size:13px;line-height:1.5;font-weight:600">${esc(current.title)}</div>
+    <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">${current.items.filter(i=>isDone(i.id)).length}/${current.items.length} topics - ${p}%</div>
+    <div class="bar" style="margin-top:9px;width:100%"><i style="width:${p}%"></i></div></div>`;
+  list.appendChild(btn);
+  if(current.n<1000){
+    const locked=document.createElement("button");
+    locked.className="step-btn locked";
+    locked.innerHTML=`<div style="display:block;text-align:left;color:#0f172a">
+      <span class="pill locked">LOCKED</span>
+      <div style="display:block;font-weight:900;font-size:17px;color:#0f172a">Step ${pad(current.n+1)}</div>
+      <div style="display:block;margin-top:7px;color:#52627a;font-size:13px">Locked: first complete Step ${pad(current.n)}</div></div>`;
+    locked.onclick=()=>showSms("Step "+pad(current.n+1)+" Locked","First complete Step "+pad(current.n)+". The next step will open automatically.","lock");
+    list.appendChild(locked);
+  }
+  const step=current;
   const detail=document.getElementById("stepDetail");
-  const visible=(search.trim()||filter!=="all"||priority!=="all")?ALL.map(x=>x.item).filter(matches).slice(0,50):step.items.filter(matches);
+  const visible=step.items.filter(matches);
   detail.innerHTML=`<div class="main-heading" style="position:static">${esc(step.main)}</div>
     <div class="section-kicker" style="margin-top:16px">Current Step Detail</div>
     <h2>Step ${pad(step.n)}</h2>
     <div class="muted">${esc(step.title)}</div>
-    ${isUnlocked(step)?"":'<div class="notice" style="margin:12px 0">This step is locked, but all text is visible. Ticks will be enabled after the previous step is complete.</div>'}
     <div class="muted" style="margin-top:10px">${step.items.filter(i=>isDone(i.id)).length}/${step.items.length} topics complete - ${stepPct(step)}%.
     ${step.n<1000?"Completing all topics will unlock Step "+pad(step.n+1)+".":"This is the final step."}</div>
     <div class="bar" style="margin:12px 0"><i style="width:${stepPct(step)}%"></i></div>`;
-  if(search.trim()||filter!=="all"||priority!=="all"){
-    const note=document.createElement("div");note.className="notice";
-    note.textContent="Filter result: "+visible.length+" topic(s) shown across all 1000 steps.";
-    detail.appendChild(note);
-  }
-  if(!visible.length)detail.innerHTML+='<div class="notice">No topics match the current search or filter.</div>';
+  if(!visible.length)detail.innerHTML+='<div class="notice">No topics match the current search or filter in this step.</div>';
   visible.forEach(item=>detail.appendChild(itemRow(item,"detail")));
 }
 async function login(){
@@ -264,13 +315,13 @@ async function login(){
       err.textContent="Warning: incorrect password. Attempt 1 of 3.";
     }else if(fails===2){
       err.textContent="Alert: incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.";
-      alert("Alert: incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.");
+      showSms("Security Alert","Incorrect password. Attempt 2 of 3. One more incorrect attempt will block access for 24 hours.","warning");
     }else{
       localStorage.setItem("wp-app-lock-until",String(Date.now()+24*60*60*1000));
       localStorage.setItem("wp-app-fails","0");
       err.textContent="Access blocked for 24 hours after 3 incorrect attempts. Use Forgot Password to recover access by email code.";
       document.getElementById("forgotPanel").style.display="block";
-      alert("Access blocked for 24 hours after 3 incorrect attempts.");
+      showSms("Access Blocked","Access is blocked for 24 hours after 3 incorrect attempts.","lock");
     }
   }
 }
@@ -292,7 +343,7 @@ document.getElementById("filter").addEventListener("change",e=>{filter=e.target.
 document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();});
 document.getElementById("taskDate").addEventListener("change",e=>{
   const maxDate=maxAllowedDate();
-  if(e.target.value>maxDate){alert("Complete all topics for the current day first. The next day is locked until then.");taskDate=maxDate;}
+  if(e.target.value>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");taskDate=maxDate;}
   else taskDate=e.target.value;
   renderDaily();
 });
@@ -300,7 +351,7 @@ document.getElementById("prevDay").onclick=()=>{const d=new Date(taskDate+"T12:0
 document.getElementById("nextDay").onclick=()=>{
   const d=new Date(taskDate+"T12:00:00");d.setDate(d.getDate()+1);
   const next=isoLocal(d),maxDate=maxAllowedDate();
-  if(next>maxDate){alert("Complete all topics for the current day first. The next day is locked until then.");return;}
+  if(next>maxDate){showSms("Day Locked","Complete all topics for the current day first. The next day is locked until then.","lock");return;}
   taskDate=next;renderDaily();
 };
 document.getElementById("todayBtn").onclick=()=>{taskDate=defaultDate();renderDaily();};
@@ -312,8 +363,8 @@ document.getElementById("importBtn").onclick=()=>document.getElementById("import
 document.getElementById("importFile").addEventListener("change",e=>{
   const file=e.target.files[0];if(!file)return;
   file.text().then(txt=>{
-    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();alert("Backup imported successfully.");}
-    catch(err){alert("This is not a valid backup file.");}
+    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();showSms("Backup Imported","Your progress backup was imported successfully.","success");}
+    catch(err){showSms("Invalid Backup","This is not a valid backup file. Please choose the correct progress backup.","warning");}
   });
   e.target.value="";
 });
