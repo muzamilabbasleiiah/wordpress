@@ -382,7 +382,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 </main>
 <div class="footer">Remember: watching a video is not the same as learning. Tick Practice only after you build it yourself.</div>
 </div>
-<script></script><script src="data1.js?v=3"></script><script src="data2.js?v=3"></script><script src="data3.js?v=3"></script><script src="data4.js?v=3"></script><script src="data5.js?v=3"></script><script src="data6.js?v=3"></script><script src="data7.js?v=3"></script><script src="data8.js?v=3"></script><script src="data9.js?v=3"></script><script src="data10.js?v=3"></script><script src="data11.js?v=3"></script><script></script>
+<script></script><script src="data1.js?v=4"></script><script src="data2.js?v=4"></script><script src="data3.js?v=4"></script><script src="data4.js?v=4"></script><script src="data5.js?v=4"></script><script src="data6.js?v=4"></script><script src="data7.js?v=4"></script><script src="data8.js?v=4"></script><script src="data9.js?v=4"></script><script src="data10.js?v=4"></script><script src="data11.js?v=4"></script><script></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -472,7 +472,36 @@ function toggle(item,kind,checked){
   render();
 }
 function detailHtml(item){
-  const d=item.detail;if(!d)return"";
+  const d=Object.assign({},item.detail||{});
+  const topic=item.text,main=MAP[item.id].step.main;
+  const parts=topic.split(/,|\/|\band\b/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,4);
+  d.overview=d.overview||`This topic teaches ${topic} as part of ${main}. Understand it, build it yourself, test mobile and desktop, and deliver it safely for an international client.`;
+  d.learn=d.learn||parts.map(x=>`Understand ${x}: what it is, when to use it, how it works in a real project, and what can go wrong.`).concat([`Connect this topic with the complete ${main} workflow.`,"Learn the professional English vocabulary to explain this topic to clients."]);
+  d.practice=d.practice||[`Build a small working example of ${topic} yourself from a clean test environment.`,"Test desktop, mobile, console, error logs, empty states and user roles.","Change one requirement and update the solution professionally.","Write short English notes: problem, solution, tools, tests, final result."];
+  d.deliverable=d.deliverable||`Final deliverable: a tested, documented result that demonstrates ${topic}, with screenshots and notes ready for portfolio or client review.`;
+  d.tools=d.tools||"Recommended tools: VS Code, browser DevTools, LocalWP or staging, backup system and a written QA checklist. Always test before live delivery.";
+  d.mistakes=d.mistakes||["Watching a tutorial and marking complete without building it yourself.","Testing only on desktop and ignoring mobile.","Working on a live client website without backup or staging.","Using plugins or snippets without understanding security and speed impact."];
+  d.keywords=d.keywords||[main,topic].concat(parts).slice(0,7);
+  d.deep=d.deep||`Deep understanding: ${topic} is not only a setting or option. Understand input, process, output, failure cases, security, speed, SEO and maintenance cost.`;
+  d.workflow=d.workflow||["Read the requirement and write the expected result in one clear English sentence.","Prepare a safe test environment and take a backup.",`Build the smallest working version of ${topic} and test immediately.`,"Improve mobile, accessibility, security, speed and edge cases.","Document the final method with screenshots and English notes."];
+  d.checklist=d.checklist||["Desktop layout checked, no horizontal scrolling or overlap.","Mobile layout checked, buttons, icons, ticks and dropdowns visible.","Console and error logs checked.","Security checked: permissions, validation, escaping, backups.","Performance checked: images, scripts, queries, plugins.","Client explanation prepared in simple professional English."];
+  d.scenario=d.scenario||`Client scenario: an international client asks for ${topic}. Confirm the requirement, work on staging, test mobile and desktop, share progress and deliver with documentation.`;
+  d.interview=d.interview||[`How would you explain ${topic} to a non-technical client?`,"What common mistakes do developers make here?","How would you test this before client delivery?","How does this affect security, speed, SEO or user experience?"];
+  d.revision=d.revision||"Revision plan: repeat after one day from memory, after one week in a small project, and after one month by teaching it in simple English.";
+  d.lessons=d.lessons||[1,2].map(i=>`Lesson ${i}: repeat ${topic} with a different business type, layout, user role and failure case. Record time, errors and quality checks.`);
+  d.exercises=d.exercises||[1,2].map(i=>`Exercise ${i}: build, test and document ${topic} under a new condition and explain it in professional English.`);
+  d.projects=d.projects||[`Project: create a realistic business feature using ${topic}, with real content, mobile and desktop testing, security and speed checks, and a client delivery note.`];
+  d.troubleshooting=d.troubleshooting||["Change does not appear: check cache, correct location, user role, staging versus live.","Mobile layout breaks: check fixed widths, images, long words and overflow at 360px.","Button or icon invisible: check contrast, SVG code and z-index.","Feature fails silently: check validation, email, spam protection, console and logs.","Website slow: check images, plugins, scripts, queries and caching."];
+  d.glossary=d.glossary||[`${main}: the main learning area containing this topic.`,"Staging: a safe website copy for testing before live changes.","Backup: files and database copy that can be restored.","Responsive design: layout that adapts to mobile, tablet and desktop.","Accessibility: design keyboard and screen-reader users can use."];
+  d.studyNotes=d.studyNotes||[1,2].map(i=>`Study note ${i}: summarise ${topic}, exact settings or code, errors, fixes, client explanation and next project.`);
+  d.testCases=d.testCases||[1,2].map(i=>`Test case ${i}: verify ${topic} on desktop, mobile, keyboard, invalid data, lower user role, refresh and long content.`);
+  d.resources=d.resources||[`Search official documentation for ${topic} first.`,`Search ${main} best practices.`,"Search WordPress developer handbook, accessibility, responsive testing, security and speed guides."];
+  d.clientEmail=d.clientEmail||`Subject: Update on ${topic}\n\nHello,\n\nI have completed the requested work related to ${topic}. It has been tested on desktop and mobile, including layout, functionality, security and performance. Please review and let me know if you would like any adjustment.\n\nThank you.`;
+  d.proposal=d.proposal||`Proposal points for ${topic}: confirm the business goal, define the deliverable, work on staging with backup, test mobile and desktop, check security and speed, provide screenshots and offer maintenance.`;
+  d.masterclass=d.masterclass||[1,2].map(i=>`Masterclass ${i}: repeat ${topic} with harder requirements, measure quality and turn it into portfolio proof.`);
+  d.labs=d.labs||[1,2].map(i=>`Lab ${i}: change one variable at a time in ${topic}, observe results, check logs and write the conclusion.`);
+  d.business=d.business||["Clients pay for correct results, clear communication, safe delivery and confidence. Define scope, test before delivery and offer maintenance."];
+  d.outcome=d.outcome||"Completion rule: tick Learned only after you understand the concept, and Practice only after you build, test and document it yourself. Completed ticks cannot be undone.";
   const list=(title,arr)=>arr&&arr.length?`<h4>${title}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   return `<div class="detail">
     <h4>Overview</h4><p>${esc(d.overview)}</p>
