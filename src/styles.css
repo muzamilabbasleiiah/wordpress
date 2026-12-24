@@ -277,3 +277,28 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 .detail-wrap{grid-column:1/-1}
 .detail-wrap[hidden]{display:none}
 button:disabled{opacity:.45;cursor:not-allowed}
+
+/* V10: complete done/pending system */
+.status-cards{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:16px 0}
+.status-card{flex-direction:column;gap:2px;padding:14px 8px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}
+.status-card b{font-size:22px;color:#0f172a}
+.status-card span{font-size:12px;font-weight:800;color:#52627a;text-transform:uppercase;letter-spacing:.04em}
+.status-card.active{border-color:#16a34a;background:#f0fdf4}
+.system-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px;align-items:start}
+.task-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.task-tabs button{border:2px solid var(--line);border-radius:999px;background:#fff;padding:8px 16px;font-weight:900;color:#334155;cursor:pointer;min-height:42px}
+.task-tabs button.active{background:#16a34a;border-color:#16a34a;color:#fff}
+.system-side{display:grid;gap:14px}
+.side-box{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fbfdff}
+.side-box h3{margin:0 0 10px;font-size:18px}
+.week-line{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:#334155}
+.timer-display{font-size:44px;font-weight:900;text-align:center;color:#15803d;margin:10px 0;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;margin:0 6px 8px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#f1f5f9;color:#64748b;font-size:12px;font-weight:800}
+.badge.earned{background:#dcfce7;border-color:#86efac;color:#14532d}
+.category-progress{max-height:340px;overflow-y:auto;padding-right:4px}
+.cat-row{margin-bottom:10px}
+.revision-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:13px;padding:10px 12px}
+.topic-note{min-height:74px;margin-top:6px}
+@media(max-width:1100px){.status-cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){.system-grid{grid-template-columns:1fr}.status-cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.status-cards{grid-template-columns:repeat(2,1fr)}}

@@ -8,6 +8,9 @@ let selectedStep=firstOpenStep();
 let search="",filter="all",priority="all";
 let taskDate=defaultDate();
 let soundOn=localStorage.getItem("wp-sound")!=="off";
+let taskTab="pending";
+function ensureMeta(){state.meta=state.meta||{};state.meta.reviews=state.meta.reviews||{};state.meta.notes=state.meta.notes||{};state.meta.study=state.meta.study||{};return state.meta;}
+ensureMeta();
 const EYE='<svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 
 function showSms(title,message,type){
@@ -96,7 +99,16 @@ function toggle(item,kind,checked){
   const wasDone=isDone(item.id);
   cur[kind]=1;
   if(kind==="p")cur.l=1;
-  state.items[item.id]=cur;save();
+  const nowIso=new Date().toISOString();
+  if(cur.l&&!cur.lAt)cur.lAt=nowIso;
+  if(cur.p&&!cur.pAt)cur.pAt=nowIso;
+  state.items[item.id]=cur;
+  if(isDone(item.id)&&!wasDone){
+    cur.doneAt=nowIso;
+    const d=new Date();d.setDate(d.getDate()+1);
+    ensureMeta().reviews[item.id]={stage:0,next:isoLocal(d)};
+  }
+  save();
   const nowDone=isDone(item.id);
   if(stepDone(step)&&step.n<1000){
     selectedStep=step.n+1;playSound("step");confetti();
@@ -239,6 +251,8 @@ function detailHtml(item){
     ${list("Take it further",masterclass)}${list("Small experiments",labs)}
     ${list("The business side",business)}
     <h4>Before you tick it</h4><p>${esc(outcome)}</p>
+    <h4>Your note or proof link</h4>
+    <textarea class="topic-note" data-note-id="${item.id}" placeholder="Write what you built, or paste your GitHub / portfolio link here...">${esc((state.meta&&state.meta.notes[item.id])||"")}</textarea>
   </div>`;
 }
 function itemRow(item,mode){
@@ -246,13 +260,15 @@ function itemRow(item,mode){
   const row=document.createElement("div");
   row.className="item"+(done?" done":"")+(done&&mode==="detail"?" collapsed":"");
   row.innerHTML=`<div class="topic">${mode==="daily"&&SCHEDULE[item.id]?`<strong>${SCHEDULE[item.id].time} (${SCHEDULE[item.id].mins} min) - </strong>`:""}${esc(item.text)}
-    <span class="tag ${item.tag}">${item.tag}</span>${locked?' <span class="tag OPTIONAL">LOCKED</span>':""}${done?' <span class="tag MUST">COMPLETED</span>':""}<br>
+    <span class="tag ${item.tag}">${item.tag}</span>${done?' <span class="tag MUST">DONE</span>':s.l?' <span class="tag IMPORTANT">IN PROGRESS</span>':locked?' <span class="tag OPTIONAL">LOCKED</span>':SCHEDULE[item.id]&&SCHEDULE[item.id].date<todayIso()?' <span class="tag MUST">MISSED</span>':' <span class="tag PROJECT">PENDING</span>'}<br>
     <span class="datebadge">${SCHEDULE[item.id]?SCHEDULE[item.id].date+" - "+SCHEDULE[item.id].time:""}</span>
     <span class="muted" style="font-size:13px"> | ${esc(step.main)} - Step ${pad(step.n)}</span></div>
     <label class="check${s.l?" done-label":""}"><input type="checkbox" data-kind="l" ${s.l?"checked disabled":""} ${locked&&!s.l?"disabled":""}>Learned</label>
     <label class="check${s.p?" done-label":""}"><input type="checkbox" data-kind="p" ${s.p?"checked disabled":""} ${locked&&!s.p?"disabled":""}>Practice</label>
     ${mode==="detail"?(done?`<button type="button" class="detail-toggle" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Show details</span></button><div class="detail-wrap" hidden>${detailHtml(item)}</div>`:detailHtml(item)):""}`;
   row.querySelectorAll("input").forEach(cb=>cb.onchange=()=>toggle(item,cb.dataset.kind,cb.checked));
+  const noteEl=row.querySelector(".topic-note");
+  if(noteEl){noteEl.onchange=()=>{ensureMeta().notes[item.id]=noteEl.value.trim();save();showSms("Note saved","Kept with this topic.","success");};}
   const dtgl=row.querySelector(".detail-toggle");
   if(dtgl){dtgl.onclick=()=>{const wrap=row.querySelector(".detail-wrap");const open=wrap.hidden;wrap.hidden=!open;row.classList.toggle("collapsed",!open);dtgl.setAttribute("aria-expanded",String(open));dtgl.querySelector("span").textContent=open?"Hide details":"Show details";};}
   return row;
@@ -293,7 +309,7 @@ function render(){
      <strong>Saturday:</strong> 10:00 AM-12:00 PM and 2:00-4:00 PM. <strong>Sunday:</strong> just revision and anything left over.<br>
      Finish a step fully — Learned and Practice — and the next one opens. Ticks don't come off once they're on.`;
   document.getElementById("soundLabel").textContent=soundOn?"Sound On":"Sound Off";
-  renderDaily();renderMissed();renderSteps();
+  renderDaily();renderMissed();renderSteps();renderDashboard();
 }
 function dayComplete(date){
   const items=ALL.map(x=>x.item).filter(i=>SCHEDULE[i.id]&&SCHEDULE[i.id].date===date);
@@ -372,6 +388,16 @@ function renderSteps(){
     locked.onclick=()=>showSms("Step "+pad(n)+" is locked","Finish Step "+pad(current.n)+" first. Steps open one by one.","lock");
     list.appendChild(locked);
   }
+  const doneSteps=STEPS.filter(s=>s.n<current.n&&stepDone(s));
+  if(doneSteps.length){
+    const dh=document.createElement("h3");dh.className="main-heading";dh.textContent="Completed Steps";list.appendChild(dh);
+    doneSteps.forEach(s=>{
+      const b=document.createElement("button");b.className="step-btn complete future-locked";
+      b.innerHTML=`<div class="future-step-row"><span class="future-step-num">Step ${pad(s.n)}</span><span class="pill done">DONE</span></div><div class="future-step-main">${esc(s.main)}</div>`;
+      b.onclick=()=>showSms("Step "+pad(s.n)+" is done","Already finished. Nice — keep moving forward.","success");
+      list.appendChild(b);
+    });
+  }
   const step=current;
   const detail=document.getElementById("stepDetail");
   const visible=step.items.filter(matches);
@@ -385,6 +411,108 @@ function renderSteps(){
   if(!visible.length)detail.innerHTML+='<div class="notice">No topics match the current search or filter in this step.</div>';
   visible.forEach(item=>detail.appendChild(itemRow(item,"detail")));
 }
+
+function statusCounts(){
+  const t=todayIso();let done=0,progress=0,pending=0,missed=0,locked=0;
+  ALL.forEach(({item,step})=>{
+    const s=itemState(item.id);
+    if(isDone(item.id))done++;
+    else if(s.l)progress++;
+    else if(!isUnlocked(step))locked++;
+    else if(SCHEDULE[item.id]&&SCHEDULE[item.id].date<t)missed++;
+    else pending++;
+  });
+  const todayItems=ALL.map(x=>x.item).filter(i=>SCHEDULE[i.id]&&SCHEDULE[i.id].date===taskDate);
+  const revDue=Object.entries(ensureMeta().reviews).filter(([id,r])=>isDone(id)&&r.next<=t).length;
+  return{done,progress,pending,missed,locked,todayDone:todayItems.filter(i=>isDone(i.id)).length,todayTotal:todayItems.length,revDue};
+}
+function addDaysIso(iso,days){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+days);return isoLocal(d);}
+function weekRange(){const t=new Date(todayIso()+"T12:00:00");const dow=(t.getDay()+6)%7;const mon=new Date(t);mon.setDate(t.getDate()-dow);return{start:isoLocal(mon),end:addDaysIso(isoLocal(mon),6)};}
+function studyDaysSet(){
+  const days=new Set();
+  ALL.forEach(({item})=>{const s=itemState(item.id);if(s.doneAt)days.add(s.doneAt.slice(0,10));});
+  Object.entries(ensureMeta().study).forEach(([d,m])=>{if(m>0)days.add(d);});
+  return days;
+}
+function currentStreak(){
+  const days=studyDaysSet();let streak=0;let cur=todayIso();
+  if(!days.has(cur))cur=addDaysIso(cur,-1);
+  while(days.has(cur)){streak++;cur=addDaysIso(cur,-1);}
+  return streak;
+}
+function tabItems(){
+  const t=todayIso();
+  if(search.trim()){
+    const q=search.trim().toLowerCase();
+    return ALL.filter(({item})=>item.text.toLowerCase().includes(q)&&(priority==="all"||item.tag===priority)).map(x=>x.item);
+  }
+  if(taskTab==="done")return ALL.map(x=>x.item).filter(i=>isDone(i.id)).sort((a,b)=>String(itemState(b.id).doneAt||"").localeCompare(String(itemState(a.id).doneAt||"")));
+  if(taskTab==="progress")return ALL.map(x=>x.item).filter(i=>itemState(i.id).l&&!isDone(i.id));
+  if(taskTab==="missed")return missedItems();
+  if(taskTab==="today")return ALL.map(x=>x.item).filter(i=>SCHEDULE[i.id]&&SCHEDULE[i.id].date===taskDate);
+  if(taskTab==="revision")return ALL.map(x=>x.item).filter(i=>isDone(i.id)&&ensureMeta().reviews[i.id]).sort((a,b)=>ensureMeta().reviews[a.id].next.localeCompare(ensureMeta().reviews[b.id].next));
+  return ALL.filter(({item,step})=>!isDone(item.id)&&isUnlocked(step)).map(x=>x.item);
+}
+function renderDashboard(){
+  const box=document.getElementById("statusCards");if(!box)return;
+  const c=statusCounts();
+  const cards=[["Done",c.done,"done"],["Pending",c.pending,"pending"],["In Progress",c.progress,"progress"],["Missed",c.missed,"missed"],["Locked",c.locked,""],["Today",c.todayDone+"/"+c.todayTotal,"today"],["Revision due",c.revDue,"revision"]];
+  box.innerHTML=cards.map(([label,val,tab])=>`<button type="button" class="status-card${tab&&taskTab===tab&&!search.trim()?" active":""}" data-card-tab="${tab}"><b>${val}</b><span>${label}</span></button>`).join("");
+  box.querySelectorAll("[data-card-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.cardTab){taskTab=b.dataset.cardTab;renderDashboard();}});
+  document.querySelectorAll("#taskTabs button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===taskTab&&!search.trim());
+    b.onclick=()=>{taskTab=b.dataset.tab;renderDashboard();};
+  });
+  const items=tabItems();
+  const labels={pending:"Pending — work you can do now",done:"Done — finished topics, newest first",progress:"In Progress — learned, practice still left",missed:"Missed — clear these first",today:"Topics for the selected day",revision:"Revision — come back to these so they stick"};
+  document.getElementById("taskListMeta").textContent=(search.trim()?`Search results across all steps: ${items.length} topic(s).`:labels[taskTab]+`: ${items.length} topic(s).`)+(items.length>50?" Showing first 50 — search to narrow it down.":"");
+  const list=document.getElementById("taskList");list.innerHTML="";
+  if(!items.length){list.innerHTML='<div class="notice">Nothing here yet. As you work, topics will show up in the right list on their own.</div>';}
+  items.slice(0,50).forEach(item=>{
+    if(taskTab==="revision"&&!search.trim()){
+      const r=ensureMeta().reviews[item.id];const due=r.next<=todayIso();
+      const row=itemRow(item,"task");
+      const bar=document.createElement("div");bar.className="revision-bar";
+      bar.innerHTML=`<span>${due?"<strong>Due now</strong>":"Next review: "+esc(r.next)} · Round ${r.stage+1} of 4 (1, 7, 30, 90 days)</span>`;
+      const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent="Reviewed";
+      btn.disabled=!due;
+      btn.onclick=()=>{
+        const gaps=[1,7,30,90];const nextStage=Math.min(r.stage+1,3);
+        ensureMeta().reviews[item.id]={stage:nextStage,next:addDaysIso(todayIso(),gaps[nextStage])};
+        save();playSound("topic");showSms("Revision done","Next one is on "+ensureMeta().reviews[item.id].next+".","success");render();
+      };
+      bar.appendChild(btn);row.appendChild(bar);list.appendChild(row);
+    }else list.appendChild(itemRow(item,"task"));
+  });
+  // week + streak + study time
+  const wk=weekRange();
+  const doneThisWeek=ALL.filter(({item})=>{const s=itemState(item.id);return s.doneAt&&s.doneAt.slice(0,10)>=wk.start&&s.doneAt.slice(0,10)<=wk.end;}).length;
+  const plannedThisWeek=ALL.filter(({item})=>SCHEDULE[item.id]&&SCHEDULE[item.id].date>=wk.start&&SCHEDULE[item.id].date<=wk.end).length;
+  const study=ensureMeta().study;
+  const minsWeek=Object.entries(study).filter(([d])=>d>=wk.start&&d<=wk.end).reduce((a,[,m])=>a+m,0);
+  const minsTotal=Object.values(study).reduce((a,m)=>a+m,0);
+  const streak=currentStreak();
+  document.getElementById("weekBox").innerHTML=`<h3>This week</h3>
+    <div class="week-line"><span>Topics done</span><b>${doneThisWeek}${plannedThisWeek?" / "+plannedThisWeek+" planned":""}</b></div>
+    <div class="bar" style="margin:8px 0"><i style="width:${plannedThisWeek?Math.min(100,Math.round(doneThisWeek/plannedThisWeek*100)):0}%"></i></div>
+    <div class="week-line"><span>Study streak</span><b>${streak} day${streak===1?"":"s"}</b></div>
+    <div class="week-line"><span>Focus time this week</span><b>${minsWeek} min</b></div>
+    <div class="week-line"><span>Focus time total</span><b>${minsTotal} min</b></div>`;
+  // achievements
+  const doneSteps=STEPS.filter(stepDone).length;
+  const ach=[["First topic done",c.done>=1],["First step done",doneSteps>=1],["100 topics done",c.done>=100],["500 topics done",c.done>=500],["1000 topics done",c.done>=1000],["2500 topics done",c.done>=2500],["7-day streak",streak>=7],["30-day streak",streak>=30],["10 focus sessions",minsTotal>=250],["All 5000 topics",c.done>=5000]];
+  document.getElementById("achievements").innerHTML=ach.map(([label,ok])=>`<span class="badge${ok?" earned":""}">${ok?"✓":"○"} ${label}</span>`).join("");
+  // category progress
+  const cats={};ALL.forEach(({item,step})=>{cats[step.main]=cats[step.main]||{done:0,total:0};cats[step.main].total++;if(isDone(item.id))cats[step.main].done++;});
+  document.getElementById("categoryProgress").innerHTML=Object.entries(cats).map(([name,v])=>`<div class="cat-row"><div class="week-line"><span>${esc(name)}</span><b>${v.done}/${v.total}</b></div><div class="bar"><i style="width:${pct(v.done,v.total)}%"></i></div></div>`).join("");
+  // backup status
+  const lb=ensureMeta().lastBackupAt;
+  const daysSince=lb?Math.floor((Date.now()-new Date(lb).getTime())/86400000):null;
+  document.getElementById("backupStatus").textContent=!lb?"No backup downloaded yet. Download one from Search and Filters below — it keeps your progress safe.":daysSince>=7?`Last backup was ${daysSince} days ago. Time for a fresh one.`:`Backup is fresh (${daysSince===0?"today":daysSince+" day(s) ago"}).`;
+}
+let timerLeft=25*60,timerInt=null;
+function drawTimer(){const el=document.getElementById("timerDisplay");if(el)el.textContent=String(Math.floor(timerLeft/60)).padStart(2,"0")+":"+String(timerLeft%60).padStart(2,"0");}
+function logStudy(mins){const t=todayIso();ensureMeta().study[t]=(ensureMeta().study[t]||0)+mins;save();}
 async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
@@ -427,9 +555,9 @@ document.getElementById("soundBtn").onclick=()=>{
   document.getElementById("soundLabel").textContent=soundOn?"Sound On":"Sound Off";
   if(soundOn)playSound("topic");
 };
-document.getElementById("search").addEventListener("input",e=>{search=e.target.value;renderSteps();});
+document.getElementById("search").addEventListener("input",e=>{search=e.target.value;renderSteps();renderDashboard();});
 document.getElementById("filter").addEventListener("change",e=>{filter=e.target.value;renderSteps();});
-document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();});
+document.getElementById("priority").addEventListener("change",e=>{priority=e.target.value;renderSteps();renderDashboard();});
 document.getElementById("taskDate").addEventListener("change",e=>{
   const maxDate=maxAllowedDate();
   if(e.target.value<PLAN.start){taskDate=PLAN.start;}
@@ -446,6 +574,7 @@ document.getElementById("nextDay").onclick=()=>{
 };
 document.getElementById("todayBtn").onclick=()=>{taskDate=defaultDate();renderDaily();};
 document.getElementById("exportBtn").onclick=()=>{
+  ensureMeta().lastBackupAt=new Date().toISOString();save();renderDashboard();
   const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wordpress-1000-steps-backup.json";a.click();URL.revokeObjectURL(a.href);
 };
@@ -453,7 +582,7 @@ document.getElementById("importBtn").onclick=()=>document.getElementById("import
 document.getElementById("importFile").addEventListener("change",e=>{
   const file=e.target.files[0];if(!file)return;
   file.text().then(txt=>{
-    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;save();selectedStep=firstOpenStep();render();showSms("Backup is in","Your progress is updated.","success");}
+    try{const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw 0;state=s;ensureMeta();save();selectedStep=firstOpenStep();render();showSms("Backup is in","Your progress is updated.","success");}
     catch(err){showSms("That file won't work","It doesn't look like a progress backup.","warning");}
   });
   e.target.value="";
@@ -515,7 +644,7 @@ document.getElementById("ghLoadBtn").onclick=async()=>{
   try{msg.textContent="Getting your progress from GitHub...";
     const txt=await ghGet("progress/progress.json");
     const s=JSON.parse(txt);if(!s||typeof s.items!=="object")throw new Error("Invalid progress file.");
-    state=s;save();selectedStep=firstOpenStep();render();
+    state=s;ensureMeta();save();selectedStep=firstOpenStep();render();
     msg.textContent="Got it — progress loaded from GitHub.";
   }catch(e){msg.textContent=e.message;}
 };
@@ -561,3 +690,37 @@ document.getElementById("resetPasswordBtn").onclick=async()=>{
   msg.textContent="Password reset will work after email code setup is connected and verified.";
 };
 render();
+
+document.getElementById("timerBtn").onclick=()=>{
+  const btn=document.getElementById("timerBtn");
+  if(timerInt){clearInterval(timerInt);timerInt=null;btn.textContent="Start";return;}
+  btn.textContent="Pause";
+  timerInt=setInterval(()=>{
+    timerLeft--;drawTimer();
+    if(timerLeft<=0){
+      clearInterval(timerInt);timerInt=null;timerLeft=25*60;drawTimer();btn.textContent="Start";
+      logStudy(25);playSound("step");showSms("Focus done","25 minutes logged. Take a short break.","success");renderDashboard();
+    }
+  },1000);
+};
+document.getElementById("timerReset").onclick=()=>{if(timerInt)clearInterval(timerInt);timerInt=null;timerLeft=25*60;drawTimer();document.getElementById("timerBtn").textContent="Start";};
+document.getElementById("logTimeBtn").onclick=()=>{logStudy(15);showSms("Time logged","15 minutes added to today.","success");renderDashboard();};
+document.getElementById("reportBtn").onclick=()=>{
+  const rows=[["Step","Main Heading","Topic","Status","Scheduled Date","Done Date","Note"]];
+  ALL.forEach(({item,step})=>{
+    const s=itemState(item.id);
+    const status=isDone(item.id)?"Done":s.l?"In Progress":!isUnlocked(step)?"Locked":SCHEDULE[item.id]&&SCHEDULE[item.id].date<todayIso()?"Missed":"Pending";
+    rows.push([pad(step.n),step.main,item.text,status,SCHEDULE[item.id]?SCHEDULE[item.id].date:"",s.doneAt?s.doneAt.slice(0,10):"",ensureMeta().notes[item.id]||""]);
+  });
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="wordpress-progress-report.csv";a.click();URL.revokeObjectURL(a.href);
+  showSms("Report ready","Your progress report is downloaded.","success");
+};
+document.getElementById("copySummaryBtn").onclick=async()=>{
+  const c=statusCounts();
+  const text=`My WordPress learning progress: ${c.done}/5000 topics done, ${c.pending} pending now, ${c.progress} in progress, ${c.missed} missed, streak ${currentStreak()} day(s).`;
+  try{await navigator.clipboard.writeText(text);showSms("Summary copied","Paste it anywhere you like.","success");}
+  catch(e){showSms("Copy did not work","Your browser blocked copying.","warning");}
+};
+drawTimer();
