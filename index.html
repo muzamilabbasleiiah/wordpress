@@ -342,6 +342,24 @@ h1,h2,h3,.main-heading,.status-card b,.timer-display,.stat b{font-family:"Antoni
   .hero h1{font-size:34px}
   .panel{padding:15px}
 }
+
+/* V12: mobile UI glitch fix (login password row overflow) */
+.login-row{width:100%}
+.login-row input{flex:1 1 auto;min-width:0;width:100%}
+#showPassword{flex:0 0 auto;min-width:88px}
+input,select,textarea{max-width:100%;min-width:0}
+.field,.tools>*,.date-box{min-width:0}
+.date-box input{min-width:0;width:100%}
+img,svg{max-width:100%}
+.topic,.detail p,.detail li{overflow-wrap:break-word}
+@media(max-width:640px){
+  .login-wrap{padding:12px}
+  .login-card{padding:22px 16px;border-radius:22px}
+  .login-card h2{font-size:30px}
+  #showPassword{min-width:82px;padding:10px 8px}
+  .status-card b{font-size:20px}
+  .task-tabs button{flex:1 1 30%;padding:8px 6px}
+}
 </style>
 </head>
 <body>
@@ -561,17 +579,17 @@ h1,h2,h3,.main-heading,.status-card b,.timer-display,.stat b{font-family:"Antoni
 <div class="footer">Watching isn't learning. Tick Practice only after you've built it with your own hands.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=11"></script>
-<script src="data2.js?v=11"></script>
-<script src="data3.js?v=11"></script>
-<script src="data4.js?v=11"></script>
-<script src="data5.js?v=11"></script>
-<script src="data6.js?v=11"></script>
-<script src="data7.js?v=11"></script>
-<script src="data8.js?v=11"></script>
-<script src="data9.js?v=11"></script>
-<script src="data10.js?v=11"></script>
-<script src="data11.js?v=11"></script>
+<script src="data1.js?v=12"></script>
+<script src="data2.js?v=12"></script>
+<script src="data3.js?v=12"></script>
+<script src="data4.js?v=12"></script>
+<script src="data5.js?v=12"></script>
+<script src="data6.js?v=12"></script>
+<script src="data7.js?v=12"></script>
+<script src="data8.js?v=12"></script>
+<script src="data9.js?v=12"></script>
+<script src="data10.js?v=12"></script>
+<script src="data11.js?v=12"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
