@@ -435,6 +435,15 @@ img,svg{max-width:100%}
   .step-btn{border-radius:14px}
   .badge.earned{background:linear-gradient(135deg,#dcfce7,#dbeafe)}
 }
+
+/* V15: left height exactly equals right content (no circular stretch) */
+@media(min-width:901px){
+  .steps-layout{align-items:start}
+  #stepDetail{align-self:start}
+  .steps-layout>.steps-panel{align-self:start;min-height:0;overflow:hidden}
+  .steps-sticky{height:100%;min-height:0;display:flex;flex-direction:column}
+  .steps-list{flex:1 1 auto;min-height:0;overflow-y:auto!important}
+}
 </style>
 </head>
 <body>
@@ -654,17 +663,17 @@ img,svg{max-width:100%}
 <div class="footer">Watching isn't learning. Tick Practice only after you've built it with your own hands.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=14"></script>
-<script src="data2.js?v=14"></script>
-<script src="data3.js?v=14"></script>
-<script src="data4.js?v=14"></script>
-<script src="data5.js?v=14"></script>
-<script src="data6.js?v=14"></script>
-<script src="data7.js?v=14"></script>
-<script src="data8.js?v=14"></script>
-<script src="data9.js?v=14"></script>
-<script src="data10.js?v=14"></script>
-<script src="data11.js?v=14"></script>
+<script src="data1.js?v=15"></script>
+<script src="data2.js?v=15"></script>
+<script src="data3.js?v=15"></script>
+<script src="data4.js?v=15"></script>
+<script src="data5.js?v=15"></script>
+<script src="data6.js?v=15"></script>
+<script src="data7.js?v=15"></script>
+<script src="data8.js?v=15"></script>
+<script src="data9.js?v=15"></script>
+<script src="data10.js?v=15"></script>
+<script src="data11.js?v=15"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -1185,8 +1194,9 @@ function syncPanelHeights(){
   const left=document.querySelector(".steps-panel"),right=document.getElementById("stepDetail");
   if(!left||!right)return;
   if(window.innerWidth<=900){left.style.height="";return;}
-  left.style.height="auto";
-  requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
+  left.style.height="0px";
+  const h=right.offsetHeight;
+  left.style.height=h+"px";
 }
 window.addEventListener("resize",syncPanelHeights);
 window.addEventListener("load",syncPanelHeights);
