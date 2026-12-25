@@ -435,3 +435,14 @@ img,svg{max-width:100%}
   .steps-sticky{height:100%;min-height:0;display:flex;flex-direction:column}
   .steps-list{flex:1 1 auto;min-height:0;overflow-y:auto!important}
 }
+
+/* V16: sequence Today>Done>In Progress>Pending>Missed>Revision Due, next action, chart */
+.status-cards{grid-template-columns:repeat(6,1fr)}
+.next-action{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:1px solid #bbf7d0;border-radius:16px;padding:13px 16px;margin:0 0 14px}
+.mini-chart{display:flex;align-items:flex-end;gap:8px;height:86px;margin-top:12px;padding:0 4px}
+.mini-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}
+.mini-col i{display:block;width:100%;max-width:26px;background:linear-gradient(180deg,#22c55e,#0891b2);border-radius:6px 6px 2px 2px;min-height:6px}
+.mini-col span{font-size:10px;color:#64748b}
+.mini-col b{font-size:11px;color:#0f172a}
+@media(max-width:1100px){.status-cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.status-cards{grid-template-columns:repeat(3,1fr)}.next-action{flex-direction:column;align-items:stretch;text-align:left}}
