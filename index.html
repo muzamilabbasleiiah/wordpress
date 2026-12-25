@@ -398,6 +398,43 @@ img,svg{max-width:100%}
   .sync-grid,.form-grid{grid-template-columns:1fr}
   textarea{min-height:120px}
 }
+
+/* V14: desktop shorter right panel + clean colorful mobile */
+@media(min-width:901px){
+  .detail{columns:2;column-gap:22px;font-size:14px;line-height:1.55;padding:12px 14px}
+  .detail h4{margin:10px 0 4px;break-after:avoid}
+  .detail p,.detail ul{break-inside:avoid}
+  .topic-note{min-height:52px}
+  #stepDetail .item{margin:9px 0;padding:12px 14px}
+}
+@media(max-width:900px){
+  body{background:linear-gradient(160deg,#dbeafe,#f0fdf4 45%,#fae8ff)}
+  .panel{background:#fff;border:1px solid #e2e8f0;box-shadow:0 10px 26px rgba(30,41,82,.10)}
+  #todayPanel{border-top:5px solid #2563eb}
+  #stepsLayout .panel{border-top:5px solid #16a34a}
+  #missedPanel{border-top:5px solid #dc2626}
+  #systemPanel{border-top:5px solid #7c3aed}
+  #searchPanel{border-top:5px solid #f59e0b}
+  #githubPanel{border-top:5px solid #0891b2}
+  .section-kicker{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:3px 10px}
+  .panel h2{color:#0f172a}
+  .stat{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.35);border-radius:14px}
+  .status-card{border:none;box-shadow:0 6px 16px rgba(30,41,82,.10)}
+  .status-card:nth-child(1){background:#dcfce7}.status-card:nth-child(2){background:#fef9c3}
+  .status-card:nth-child(3){background:#dbeafe}.status-card:nth-child(4){background:#fee2e2}
+  .status-card:nth-child(5){background:#e2e8f0}.status-card:nth-child(6){background:#fae8ff}
+  .status-card:nth-child(7){background:#ffedd5}
+  .status-card.active{outline:3px solid #16a34a}
+  .task-tabs button{border:none;background:#eef2ff;color:#334155;box-shadow:0 4px 10px rgba(30,41,82,.08)}
+  .task-tabs button.active{background:linear-gradient(135deg,#16a34a,#0891b2);color:#fff}
+  .check{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:13px;font-weight:700}
+  .check.done-label{background:#16a34a;color:#fff;border-color:#16a34a}
+  button.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);border:none;color:#fff}
+  .item{border:1px solid #e2e8f0;box-shadow:0 5px 14px rgba(30,41,82,.06)}
+  .detail{background:linear-gradient(180deg,#f0fdf4,#eff6ff)}
+  .step-btn{border-radius:14px}
+  .badge.earned{background:linear-gradient(135deg,#dcfce7,#dbeafe)}
+}
 </style>
 </head>
 <body>
@@ -617,17 +654,17 @@ img,svg{max-width:100%}
 <div class="footer">Watching isn't learning. Tick Practice only after you've built it with your own hands.</div>
 </div>
 <div id="smsToasts" class="sms-toasts" aria-live="polite"></div>
-<script src="data1.js?v=13"></script>
-<script src="data2.js?v=13"></script>
-<script src="data3.js?v=13"></script>
-<script src="data4.js?v=13"></script>
-<script src="data5.js?v=13"></script>
-<script src="data6.js?v=13"></script>
-<script src="data7.js?v=13"></script>
-<script src="data8.js?v=13"></script>
-<script src="data9.js?v=13"></script>
-<script src="data10.js?v=13"></script>
-<script src="data11.js?v=13"></script>
+<script src="data1.js?v=14"></script>
+<script src="data2.js?v=14"></script>
+<script src="data3.js?v=14"></script>
+<script src="data4.js?v=14"></script>
+<script src="data5.js?v=14"></script>
+<script src="data6.js?v=14"></script>
+<script src="data7.js?v=14"></script>
+<script src="data8.js?v=14"></script>
+<script src="data9.js?v=14"></script>
+<script src="data10.js?v=14"></script>
+<script src="data11.js?v=14"></script>
 <script>const KEY="mumzail-wordpress-checklist-v1";
 const PASS_SHA256="bb76a06f60680c3b092808c40bd9723f5ddb91750248fcaf56b674ab6e086711";
 const PASS_FALLBACK=5696103891622096;
@@ -1152,6 +1189,8 @@ function syncPanelHeights(){
   requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
 }
 window.addEventListener("resize",syncPanelHeights);
+window.addEventListener("load",syncPanelHeights);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncPanelHeights);
 async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
