@@ -8,7 +8,7 @@ let selectedStep=firstOpenStep();
 let search="",filter="all",priority="all";
 let taskDate=defaultDate();
 let soundOn=localStorage.getItem("wp-sound")!=="off";
-let taskTab="pending";
+let taskTab="today";
 function ensureMeta(){state.meta=state.meta||{};state.meta.reviews=state.meta.reviews||{};state.meta.notes=state.meta.notes||{};state.meta.study=state.meta.study||{};return state.meta;}
 ensureMeta();
 const EYE='<svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -456,7 +456,7 @@ function tabItems(){
 function renderDashboard(){
   const box=document.getElementById("statusCards");if(!box)return;
   const c=statusCounts();
-  const cards=[["Done",c.done,"done"],["Pending",c.pending,"pending"],["In Progress",c.progress,"progress"],["Missed",c.missed,"missed"],["Locked",c.locked,""],["Today",c.todayDone+"/"+c.todayTotal,"today"],["Revision due",c.revDue,"revision"]];
+  const cards=[["Today",c.todayDone+"/"+c.todayTotal,"today"],["Done",c.done,"done"],["In Progress",c.progress,"progress"],["Pending",c.pending,"pending"],["Missed",c.missed,"missed"],["Revision Due",c.revDue,"revision"]];
   box.innerHTML=cards.map(([label,val,tab])=>`<button type="button" class="status-card${tab&&taskTab===tab&&!search.trim()?" active":""}" data-card-tab="${tab}"><b>${val}</b><span>${label}</span></button>`).join("");
   box.querySelectorAll("[data-card-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.cardTab){taskTab=b.dataset.cardTab;renderDashboard();}});
   document.querySelectorAll("#taskTabs button").forEach(b=>{
@@ -497,7 +497,21 @@ function renderDashboard(){
     <div class="bar" style="margin:8px 0"><i style="width:${plannedThisWeek?Math.min(100,Math.round(doneThisWeek/plannedThisWeek*100)):0}%"></i></div>
     <div class="week-line"><span>Study streak</span><b>${streak} day${streak===1?"":"s"}</b></div>
     <div class="week-line"><span>Focus time this week</span><b>${minsWeek} min</b></div>
-    <div class="week-line"><span>Focus time total</span><b>${minsTotal} min</b></div>`;
+    <div class="week-line"><span>Focus time total</span><b>${minsTotal} min</b></div>
+    <div class="week-line"><span>XP</span><b>${c.done*10+Math.floor(minsTotal/5)} XP · Level ${Math.floor((c.done*10+Math.floor(minsTotal/5))/500)+1}</b></div>
+    <div class="mini-chart">${[6,5,4,3,2,1,0].map(back=>{const d=addDaysIso(todayIso(),-back);const n=ALL.filter(({item})=>{const s=itemState(item.id);return s.doneAt&&s.doneAt.slice(0,10)===d;}).length;return `<div class="mini-col"><i style="height:${Math.max(6,n*14)}px"></i><span>${d.slice(8)}</span><b>${n}</b></div>`;}).join("")}</div>
+    <div class="muted" style="font-size:12px;text-align:center">Last 7 days — topics done</div>`;
+  const na=document.getElementById("nextAction");
+  if(na){
+    let msg,tab;
+    if(c.missed>0){msg=`<strong>Do this first:</strong> ${c.missed} missed topic(s) are waiting. Clear them before new work.`;tab="missed";}
+    else if(c.revDue>0){msg=`<strong>Revision time:</strong> ${c.revDue} topic(s) are due for revision today.`;tab="revision";}
+    else if(c.todayTotal>c.todayDone){msg=`<strong>Today's plan:</strong> ${c.todayTotal-c.todayDone} topic(s) left for today. Start with the first one.`;tab="today";}
+    else if(c.progress>0){msg=`<strong>Almost there:</strong> ${c.progress} topic(s) are learned — finish their practice.`;tab="progress";}
+    else{msg=`<strong>All clear.</strong> Open your current step below and keep the streak going.`;tab="pending";}
+    na.innerHTML=`<span>${msg}</span><button type="button" class="primary" id="nextActionBtn">Open</button>`;
+    document.getElementById("nextActionBtn").onclick=()=>{taskTab=tab;renderDashboard();document.getElementById("systemPanel").scrollIntoView({behavior:"smooth",block:"start"});};
+  }
   // achievements
   const doneSteps=STEPS.filter(stepDone).length;
   const ach=[["First topic done",c.done>=1],["First step done",doneSteps>=1],["100 topics done",c.done>=100],["500 topics done",c.done>=500],["1000 topics done",c.done>=1000],["2500 topics done",c.done>=2500],["7-day streak",streak>=7],["30-day streak",streak>=30],["10 focus sessions",minsTotal>=250],["All 5000 topics",c.done>=5000]];
