@@ -351,3 +351,41 @@ img,svg{max-width:100%}
   .status-card b{font-size:20px}
   .task-tabs button{flex:1 1 30%;padding:8px 6px}
 }
+
+/* V13: mobile-first layout (desktop untouched) */
+@media(max-width:900px){
+  main.wrap{display:flex;flex-direction:column;padding:10px 10px 22px}
+  #todayPanel{order:1}
+  #stepsLayout{order:2}
+  #missedPanel{order:3}
+  #systemPanel{order:4}
+  #searchPanel{order:5}
+  #githubPanel{order:6}
+  #endNotice{order:7}
+  .hero{padding:18px 0 12px}
+  .hero .wrap{padding:0 14px}
+  .hero h1{font-size:32px}
+  .hero p{font-size:14px;line-height:1.5}
+  .three-box{display:none}
+  .stats{gap:8px;margin-top:14px}
+  .stat{padding:10px}
+  .stat b{font-size:20px}
+  .panel{padding:15px 14px;margin:8px 0;border-radius:18px}
+  .panel h2{font-size:26px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-direction:initial;align-items:stretch}
+  .tools>*{width:auto;min-width:0}
+  .tools .search-field,.tools .field{grid-column:1/-1}
+  .item{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .item .topic{grid-column:1/-1}
+  .item .detail,.item .detail-wrap,.item .detail-toggle,.item .revision-bar{grid-column:1/-1}
+  .check{width:100%;justify-content:center;padding:11px 6px}
+  .status-cards{grid-template-columns:repeat(3,1fr);gap:7px}
+  .status-card{padding:9px 4px}
+  .status-card span{font-size:10px}
+  .steps-layout{gap:10px}
+  .steps-list{max-height:52vh!important}
+  .sms-toasts{left:12px;right:12px;bottom:12px;width:auto}
+  .sms-toast{width:100%}
+  .sync-grid,.form-grid{grid-template-columns:1fr}
+  textarea{min-height:120px}
+}
