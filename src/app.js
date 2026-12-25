@@ -518,8 +518,9 @@ function syncPanelHeights(){
   const left=document.querySelector(".steps-panel"),right=document.getElementById("stepDetail");
   if(!left||!right)return;
   if(window.innerWidth<=900){left.style.height="";return;}
-  left.style.height="auto";
-  requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
+  left.style.height="0px";
+  const h=right.offsetHeight;
+  left.style.height=h+"px";
 }
 window.addEventListener("resize",syncPanelHeights);
 window.addEventListener("load",syncPanelHeights);
