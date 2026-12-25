@@ -522,6 +522,8 @@ function syncPanelHeights(){
   requestAnimationFrame(()=>{left.style.height=right.offsetHeight+"px";});
 }
 window.addEventListener("resize",syncPanelHeights);
+window.addEventListener("load",syncPanelHeights);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncPanelHeights);
 async function login(){
   const err=document.getElementById("loginError");
   const lockUntil=Number(localStorage.getItem("wp-app-lock-until")||0);
